@@ -66,6 +66,9 @@ export var sfx = {
   mega: () => {
     (noise(1.5, "bandpass", 160, 90, 0.9), tone(70, 45, 1.3, "triangle", 0.2));
   },
+  rumble: () => {
+    (noise(1.6, "bandpass", 90, 240, 0.8), tune([330, 262, 330, 262], 0.16, "triangle", 0.12));
+  },
   boom: () => {
     (noise(0.5, "lowpass", 1800, 90, 0.8), tone(130, 40, 0.45, "sine", 0.3));
   },

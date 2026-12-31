@@ -1,3 +1,5 @@
+import { HILL_MAP } from "./hill.js";
+
 export var TEAMS = [
   {
     id: "bear",
@@ -141,6 +143,23 @@ export var TEAMS = [
     chief: 5,
     mate: { rest: 2.6, err: 0.65 },
   },
+  {
+    id: "yeti",
+    name: "Yetis",
+    many: 4,
+    rest: 4.2,
+    wind: 1.4,
+    err: 1.3,
+    once: 1,
+    move: 0.2,
+    grab: 0.2,
+    run: 3.6,
+    far: 31,
+    chief: 4,
+    hill: !0,
+    map: HILL_MAP,
+    mate: { rest: 2.2, err: 0.6 },
+  },
 ];
 
 export var STREET = TEAMS.length;
@@ -156,11 +175,12 @@ export var REACH = 12.5;
 export var STREETS = ["day", "dusk", "night"];
 
 // Dificultad. `every`: tiros antes de cambiar de sitio (0 = solo a veces, según el equipo).
+// `rolls`: en la colina, cada cuántos segundos bajan mega-bolas y cuántas a la vez.
 // `plan`: «pairs», uno cubre y otro avanza; «group», unos cubren y otros rodean.
 export var MODES = [
-  { name: "Fácil", every: 0, plan: null, more: 0, rest: 1, wind: 1, err: 1, run: 1, mate: 1 },
-  { name: "Medio", every: 2, plan: "pairs", more: 1, rest: 0.9, wind: 0.92, err: 0.9, run: 1.1, mate: 0.9 },
-  { name: "Difícil", every: 1, plan: "group", more: 2, rest: 0.8, wind: 0.85, err: 0.8, run: 1.2, mate: 0.8 },
+  { name: "Fácil", every: 0, plan: null, more: 0, rolls: [6, 1], rest: 1, wind: 1, err: 1, run: 1, mate: 1 },
+  { name: "Medio", every: 2, plan: "pairs", more: 1, rolls: [5, 1], rest: 0.9, wind: 0.92, err: 0.9, run: 1.1, mate: 0.9 },
+  { name: "Difícil", every: 1, plan: "group", more: 2, rolls: [5, 2], rest: 0.8, wind: 0.85, err: 0.8, run: 1.2, mate: 0.8 },
 ];
 var WARN = 1; // segundos de aviso que se respetan siempre antes de un tiro
 var EASE = { after: 2, rest: 1.35, wind: 1.3, err: 1.35 };
@@ -181,6 +201,7 @@ export var battle = (n, lost2 = 0, squad = 3, mode = 0) => {
     once: Math.min(t.once, q.once) + m.more,
     mode,
     every: m.every,
+    rolls: m.rolls,
     plan: m.plan,
     block: (n - 1) % STREET,
     light: STREETS[street2 % 3],

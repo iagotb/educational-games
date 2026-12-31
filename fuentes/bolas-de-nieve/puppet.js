@@ -4,6 +4,7 @@ import { add } from "./clay.js";
 import { kidParts } from "./kids.js";
 import { H2, near3, ran2, scene, once, marks, SIZE } from "./stage.js";
 import { camAngle } from "./camera.js";
+import { lift } from "./slope.js";
 
 export function puppet(k, gang) {
   let p = once(gang + (k.look % 5) + k.chief, () => kidParts(gang, k.look, k.chief)),
@@ -73,11 +74,11 @@ export function pose(p, dt, clock2, ox2) {
     (p.joy = Math.max(0, p.joy - dt)),
     root.position.set(
       k.x + (k.slip ?? 0) + ox2,
-      glad
+      lift(k.x + ox2, k.z) + (glad
         ? Math.abs(Math.sin(clock2 * 8 + p.step)) * 0.45
         : run
           ? Math.abs(Math.sin(p.step)) * (p.gang === "rabbit" ? 0.42 : 0.09)
-          : 0,
+          : 0),
       k.z + k.lean,
     ),
     (root.rotation.y = k.ry + (glad ? Math.sin(clock2 * 4 + p.step) * 0.5 : 0)),

@@ -176,8 +176,10 @@ export function weather(kind) {
 export var street = () => {
   blocks.forEach((m, i) => {
     ((m.position.x = i * BLOCK + 5 * BLOCK * Math.round((st.focus - i * BLOCK) / (5 * BLOCK))),
+      (m.visible = !st.g?.L.hill || m.position.x < st.ox - 5),
       (m.castShadow = Math.abs(m.position.x - st.focus) < 14));
   });
+  for (let f of floors) f.visible = !st.g?.L.hill;
   for (let f of floors) f.position.x = Math.round(st.focus / 35) * 35;
 };
 

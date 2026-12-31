@@ -28,6 +28,7 @@ import { pose } from "./puppet.js";
 import { myColor, meRing, power, goalRing, crateRing, hitRing } from "./battle.js";
 import { dial, ON } from "./events.js";
 import { camAngle, resize, look, screen } from "./camera.js";
+import { lift, avalanche } from "./slope.js";
 import { arrows, steer } from "./input.js";
 import { talk, waitOther } from "./versus.js";
 
@@ -37,7 +38,8 @@ export function tick(dt) {
   let due = st.timers.filter((t) => t.s <= 0);
   if (((st.timers = st.timers.filter((t) => t.s > 0)), due.forEach((t) => t.f()), !st.g)) return;
   (st.duel && waitOther(), st.duel?.stuck || st.g.step(dt));
-  let list = st.g.events;
+  let list = st.g.events,
+    up = lift(st.focus);
   if (((st.g.events = []), st.duel?.host))
     for (let e of list) {
       let q = note(e, st.duel.seq + 1);
@@ -51,6 +53,7 @@ export function tick(dt) {
   ((st.focus += Math.sign(gap) * Math.min(Math.abs(gap), dt * Math.min(9, 0.4 + Math.abs(gap) * 1.7))),
     followZ(dt),
     look(),
+    avalanche(),
     steer());
   for (let p of st.foxes) pose(p, dt, st.clock, st.ox);
   for (let p of st.rivals) pose(p, dt, st.clock, st.ox);
@@ -67,7 +70,7 @@ export function tick(dt) {
         (b.mesh.rotation.set(0, Math.atan2(b.vx, b.vz), 0, "YXZ"),
         (b.mesh.rotation.x = b.turn = (b.turn ?? 0) + dt * 7.8),
         Math.random() < dt * 40 && burst(b.x + st.ox + ran2(-0.5, 0.5), 0.15, b.z + ran2(-0.5, 0.5), 2, 1.5)),
-      b.mesh.position.set(b.x + st.ox, b.y, b.z),
+      b.mesh.position.set(b.x + st.ox, b.y + lift(b.x + st.ox), b.z),
       (b.puff = (b.puff ?? 0) - dt) <= 0 &&
         ((b.puff = 0.025),
         st.tail.push({ x: b.x + st.ox, y: b.y, z: b.z, t: 0, c: b.team ? GANG[st.g.L.id].ui : myColor() })),
@@ -90,7 +93,7 @@ export function tick(dt) {
     })),
     (st.tail = st.tail.filter((q) => (q.t += dt) < 0.32)),
     (trails.count = Math.min(200, st.tail.length)),
-    st.tail.slice(-200).forEach((q, i) => stamp(trails, i, q.x, q.y, q.z, 0.12 * (1 - q.t / 0.32), q.c)),
+    st.tail.slice(-200).forEach((q, i) => stamp(trails, i, q.x, q.y + lift(q.x), q.z, 0.12 * (1 - q.t / 0.32), q.c)),
     (st.bits = st.bits.filter(
       (b) => (
         (b.t += dt),
@@ -102,19 +105,19 @@ export function tick(dt) {
       ),
     )),
     (puffs.count = st.bits.length),
-    st.bits.forEach((b, i) => stamp(puffs, i, b.x, b.y, b.z, b.r * (1 - b.t * 0.7), b.color)),
+    st.bits.forEach((b, i) => stamp(puffs, i, b.x, b.y + lift(b.x), b.z, b.r * (1 - b.t * 0.7), b.color)),
     flakes.instanceMatrix.count &&
       ((flakes.count = 130),
       snowfall.forEach((f, i) => {
         ((f.y -= f.v * dt),
           f.y < 0 && (f.y += 12),
-          stamp(flakes, i, st.focus + f.x + Math.sin(st.clock + i) * 0.3, f.y, f.z, f.r));
+          stamp(flakes, i, st.focus + f.x + Math.sin(st.clock + i) * 0.3, f.y + up, f.z, f.r));
       })),
     (st.party = st.party.filter((b) => (b.y -= b.v * dt) > 0)),
     (paper.count = st.party.length),
     st.party.forEach((b, i) => {
       (dummy.rotation.set(st.clock * 3 + b.r, st.clock * 2, 0),
-        stamp(paper, i, b.x + Math.sin(st.clock * 2 + b.r) * 0.3, b.y, b.z, 1.1, b.c));
+        stamp(paper, i, b.x + Math.sin(st.clock * 2 + b.r) * 0.3, b.y + up, b.z, 1.1, b.c));
     }),
     dummy.rotation.set(0, 0, 0));
   for (let m2 of [trails, puffs, flakes, paper])
@@ -136,7 +139,7 @@ export function tick(dt) {
           pips,
           n++,
           q.x + st.ox + rx * u,
-          y,
+          y + lift(q.x + st.ox, q.z),
           q.z + rz * u,
           0.115,
           i < k.hp ? (k.team ? GANG[st.g.L.id].ui : st.us === "fox" ? "#ff6a2a" : GANG[st.us].ui) : "#ffffff",
@@ -148,12 +151,13 @@ export function tick(dt) {
     pips.instanceColor && (pips.instanceColor.needsUpdate = !0));
   let m = st.g.me;
   if (((meRing.visible = power.visible = st.live && m?.hp > 0), meRing.visible)) {
-    let worn = m.tired > 0,
+    let base = lift(m.x + st.ox, m.z),
+      worn = m.tired > 0,
       u = worn ? 1 - m.tired / ARM.tired : m.power,
       sway = (power.shake = Math.max(0, (power.shake ?? 0) - dt)) > 0 ? Math.sin(st.clock * 60) * 0.1 : 0;
     for (let r of [meRing, power])
-      (r.position.set(m.x + (m.slip ?? 0) + st.ox + sway, 0.06, m.z + m.lean), r.scale.setScalar(1 + Math.sin(st.clock * 5) * 0.04));
-    ((power.position.y = 0.08),
+      (r.position.set(m.x + (m.slip ?? 0) + st.ox + sway, 0.06 + base, m.z + m.lean), r.scale.setScalar(1 + Math.sin(st.clock * 5) * 0.04));
+    ((power.position.y = 0.08 + base),
       power.geometry.setDrawRange(0, 0),
       (power.arc = u),
       dial(u),
@@ -169,7 +173,7 @@ export function tick(dt) {
   ) {
     hitRing.t -= dt;
     let w = hitRing.who;
-    (hitRing.position.set(w.x + (w.slip ?? 0) + st.ox, 0.07, w.z + w.lean),
+    (hitRing.position.set(w.x + (w.slip ?? 0) + st.ox, 0.07 + lift(w.x + st.ox, w.z), w.z + w.lean),
       (hitRing.material.opacity = Math.min(1, hitRing.t * 3)),
       hitRing.scale.setScalar(1 + hitRing.t * 0.5),
       (hitRing.visible = hitRing.t > 0));
@@ -177,13 +181,15 @@ export function tick(dt) {
   if (
     ((crateRing.visible = !!st.crate),
     st.crate &&
-      ((st.crate.rotation.y = st.clock * 1.8),
-      (st.crate.position.y = (st.g.pickup?.arm === "mega" ? 1.2 : 1.05) + Math.sin(st.clock * 3) * 0.12),
-      crateRing.position.set(st.crate.position.x, 0.06, st.crate.position.z)),
+      ((up = lift(st.crate.position.x, st.crate.position.z)),
+      (st.crate.rotation.y = st.clock * 1.8),
+      (st.crate.position.y = up + (st.g.pickup?.arm === "mega" ? 1.2 : 1.05) + Math.sin(st.clock * 3) * 0.12),
+      crateRing.position.set(st.crate.position.x, 0.06 + up, st.crate.position.z)),
     !st.demo)
   ) {
     let aimed =
       (st.live && !m.duck && st.g.kids.some((k) => k.team && k.state === "aim" && k.at === m)) ||
+      (st.live && !m.duck && !!st.g.danger?.(m, 1.6)) ||
       (st.live && st.duel && !m.duck && st.g.balls.some((b) => b.team && st.g.kids[b.by]?.at === m));
     ($("duck").classList.toggle("now", aimed), $("duck").setAttribute("aria-pressed", !!m?.duck), teach(aimed));
   }

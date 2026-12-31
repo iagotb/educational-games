@@ -10,6 +10,7 @@
 |---|---|
 | `data.js` | Equipos, mapas, armas y niveles |
 | `yards.js` | Los jardines: casas, vallas, coches y escondites de cada manzana |
+| `hill.js`, `slope.js` | La colina del nivel 11: forma y reglas (`hill.js`) y dibujo (`slope.js`) |
 | `game.js` | Reglas, movimiento e IA. No dibuja nada, así que se puede simular |
 | `mirror.js`, `link.js`, `versus.js` | Modo «Contra otro» y conexión entre aparatos |
 | `clay.js`, `kids.js`, `props.js` | Figuras de plastilina: niños y decorado |

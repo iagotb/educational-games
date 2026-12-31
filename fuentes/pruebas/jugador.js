@@ -20,7 +20,13 @@ export function play(createGame, n, { seed = 1, skill = 0.6, limit = 400, ...opt
     if (me.state === "throw" || me.state === "run") continue;
     const rivals = g.kids.filter((k) => k.team && k.hp > 0);
     const aimed = rivals.find((k) => k.state === "aim" && k.at === me);
-    const danger = aimed || (g.danger && g.danger(me));
+    const roll = g.danger?.(me, 2);
+    const danger = roll || aimed;
+    if (roll && !g.sunk(me)) {
+      if (saw !== roll && mine() < 0.4 + skill * 0.6) g.walk(me.x, roll.z + (roll.z > 4 || (roll.z > -4 && me.z < roll.z) ? -2.4 : 2.4));
+      saw = roll;
+      continue;
+    }
     if (danger) {
       if (saw !== danger) {
         saw = danger;
@@ -45,9 +51,11 @@ export function play(createGame, n, { seed = 1, skill = 0.6, limit = 400, ...opt
         .filter((c) => g.high(c) > 0.95 && c.x > me.x + 1.5 && c.x < me.x + (near.length ? 5 : 8))
         .sort((a, b) => Math.hypot(a.x - me.x, a.z - me.z) - Math.hypot(b.x - me.x, b.z - me.z));
       const spot = ahead
-        .map((c) => g.behind(c.x, c.z))
+        .map((c) => (g.hill ? null : g.behind(c.x, c.z)))
         .find((s) => s && Math.hypot(s.x - me.x, s.z - me.z) > 1);
-      if (spot) g.walk(spot.x, spot.z);
+      const ditch = g.hill?.lines.find((l) => l.x > me.x + 1);
+      if (ditch && !near.length) g.walk(ditch.x, me.z > 0 ? 2.5 : -2.5);
+      else if (spot) g.walk(spot.x, spot.z);
       else g.walk(Math.min(g.x1, me.x + 3), 0);
     }
   }

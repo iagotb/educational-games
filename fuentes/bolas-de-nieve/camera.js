@@ -1,6 +1,7 @@
 import * as T2 from "three";
 import { st } from "./state.js";
 import { FIELD } from "./data.js";
+import { lift } from "./slope.js";
 import { calm, renderer, camera, sun, street, v3 } from "./stage.js";
 
 export var camAngle = 0;
@@ -25,17 +26,18 @@ export function resize() {
 }
 
 export function look() {
-  (camera.position.set(st.focus, 0.7, st.focusZ).addScaledVector(sight, 60),
-    camera.lookAt(st.focus, 0.7, st.focusZ),
+  let up = lift(st.focus);
+  (camera.position.set(st.focus, 0.7 + up, st.focusZ).addScaledVector(sight, 60),
+    camera.lookAt(st.focus, 0.7 + up, st.focusZ),
     st.shake > 0 && !calm && (camera.position.y += Math.sin(st.clock * 70) * st.shake * 0.35),
     camera.updateMatrixWorld(),
     street(),
-    sun.position.set(st.focus - 12, 24, 5 + st.focusZ),
-    sun.target.position.set(st.focus, 0, st.focusZ));
+    sun.position.set(st.focus - 12, 24 + up, 5 + st.focusZ),
+    sun.target.position.set(st.focus, up, st.focusZ));
 }
 
 export var screen = (x, y, z) => {
-  let p = v3.set(x, y, z).project(camera);
+  let p = v3.set(x, y + lift(x, z), z).project(camera);
   return [((p.x + 1) / 2) * innerWidth, ((1 - p.y) / 2) * innerHeight];
 };
 
@@ -44,12 +46,20 @@ var ray = new T2.Raycaster();
 var floor = new T2.Plane(new T2.Vector3(0, 1, 0), 0);
 var spot = new T2.Vector3();
 
-export var ground = (x, y, h) => (
-  (floor.constant = -h),
-  ray.setFromCamera({ x: (x / innerWidth) * 2 - 1, y: 1 - (y / innerHeight) * 2 }, camera),
-  ray.ray.intersectPlane(floor, spot)
-);
+export var ground = (x, y, h) => {
+  ray.setFromCamera({ x: (x / innerWidth) * 2 - 1, y: 1 - (y / innerHeight) * 2 }, camera);
+  // En la ladera la altura depende del punto: se busca por mitades entre la cima y el pie.
+  let low = 0,
+    top = lift(1e6);
+  for (let i = 0; i < (top ? 14 : 1); i++) {
+    let mid = top ? (low + top) / 2 : 0;
+    floor.constant = -h - mid;
+    ray.ray.intersectPlane(floor, spot);
+    lift(spot.x) > mid ? (low = mid) : (top = mid);
+  }
+  return spot;
+};
 
 export var flash = (m, x, z) => {
-  (m.position.set(x, 0.06, z), (m.visible = !0), (m.t = 0.7));
+  (m.position.set(x, 0.06 + lift(x, z), z), (m.visible = !0), (m.t = 0.7));
 };

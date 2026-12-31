@@ -16,6 +16,7 @@ import {
   longMap,
   duel,
 } from "./data.js";
+import { HILL, dug } from "./hill.js";
 import { WIDE, yards } from "./yards.js";
 
 var TALL = 2.3;
@@ -34,8 +35,9 @@ export function createGame(
     CREW = squad,
     // «Contra otro» conserva la calle estrecha; el resto juega también en los jardines.
     wide = !duel3,
-    FIELD2 = { ...FIELD, ...(wide ? WIDE : {}), x1: L2.far ?? FIELD.x1 },
-    yard = wide ? yards(from2, FIELD2.x0, FIELD2.x1) : { bars: [], solid: [], hides: [] },
+    hill = L2.hill ? HILL : null,
+    FIELD2 = { ...FIELD, ...(hill ? { z0: hill.z0, z1: hill.z1 } : wide ? WIDE : {}), x1: L2.far ?? FIELD.x1 },
+    yard = wide && !hill ? yards(from2, FIELD2.x0, FIELD2.x1) : { bars: [], solid: [], hides: [] },
     ran3 = (a, b) => a + rnd3() * (b - a),
     pick = (a) => a[Math.floor(rnd3() * a.length)],
     g2 = {
@@ -49,6 +51,9 @@ export function createGame(
       over: null,
       events: [],
       lead: [null, null],
+      rolls: [],
+      nextRoll: hill?.roll.first,
+      hill,
       nextArm: PICKUP.first,
       march: !0,
       x1: FIELD2.x1,
@@ -185,6 +190,17 @@ export function createGame(
         vz = o.z - s.z;
       return -(ux * vx + uz * vz) > 0.78 * Math.hypot(ux, uz) * Math.hypot(vx, vz);
     },
+    // En la colina, las trincheras cubren por todos lados y no se rompen.
+    DITCH = { id: -1, kind: "ditch", ditch: !0, x: 0, z: 0, hx: 0.3, hz: 0.3, h: [1.5], stage: 0, life: 1 / 0 },
+    sunk = (k) => !!hill && dug(k.x, k.z) > 0.6,
+    ditches = !hill
+      ? []
+      : hill.lines.flatMap(({ x, parts }) =>
+          parts.flatMap(([a, b]) => {
+            let n2 = Math.floor((b - a - 0.8) / 1.3);
+            return Array.from({ length: n2 + 1 }, (_, i) => ({ c: DITCH, x, z: (a + b) / 2 + (i - n2 / 2) * 1.3 }));
+          }),
+        ),
     // Rival más cercano: de él hay que cubrirse.
     threat = (k) => foes(k).sort((a, b) => dist(k, a) - dist(k, b))[0],
     onside = (team, c) =>
@@ -195,6 +211,7 @@ export function createGame(
             .filter((c) => high(c) > 0.95 && onside(team, c))
             .flatMap(sides)
             .filter((s) => inside(s.x, s.z) && screens(s, from) && free(s.x, s.z))
+            .concat(ditches.filter((s) => onside(team, s)))
         : alive()
             .filter((c) => high(c) > 0.95 && onside(team, c) && Math.abs(c.z) < 4)
             .map((c) => ({
@@ -214,7 +231,7 @@ export function createGame(
     pals = (k) => g2.kids.filter((o) => o.team === k.team && o.hp > 0),
     // Escondite que tapa a un niño; en el mapa ancho depende de por dónde venga el rival.
     shield = (k, to = k.aim) =>
-      alive()
+      sunk(k) ? DITCH : alive()
         .filter((c) => gap(c, k.x, k.z) < 0.95 && (wide ? between(c, k, to ?? threat(k)) : k.team ? c.x < k.x : c.x > k.x))
         .sort((a, b) => gap(a, k.x, k.z) - gap(b, k.x, k.z))[0];
   function between(c, k, o) {
@@ -224,6 +241,20 @@ export function createGame(
     return ux * (o.x - k.x) + uz * (o.z - k.z) > 0.5 * Math.hypot(ux, uz) * dist(o, k);
   }
   g2.shield = shield;
+  g2.sunk = sunk;
+  // Mega-bola que va a pasar por encima de alguien dentro de poco.
+  g2.danger = (k, soon = 1.5) => {
+    if (!hill) return null;
+    let { r, v0, pull, most } = hill.roll;
+    for (let o of [...g2.rolls, ...g2.balls]) {
+      if (!o.hill || Math.abs(g2.where(k).z - o.z) > r + FAT + 0.25 || o.x < k.x - r || k.x < hill.end - 1) continue;
+      let v = o.t < 0 ? v0 : -o.vx,
+        d = Math.max(0, o.x - k.x - r),
+        rush = Math.min(most, Math.sqrt(v * v + 2 * pull * d));
+      if (Math.max(0, -o.t || 0) + (2 * d) / (v + rush) < soon) return o.roll ?? o;
+    }
+    return null;
+  };
   // Reparto de papeles: en grupo, la mitad del equipo rodea, cada uno por un lado.
   let mates = (k) => g2.kids.filter((o) => o.team === k.team && !led(o)),
     flanker = (k) => L2.plan === "group" && !k.chief && mates(k).indexOf(k) % 2 === 1,
@@ -282,8 +313,14 @@ export function createGame(
       k.goal
     );
   }
+  // Los yetis se reparten por las trincheras; el jefe, en la más alta.
+  let line = (i) => {
+    let { x } = hill.lines[[3, 1, 2, 1, 2, 3, 1][i % 7]],
+      free2 = ditches.filter((s) => s.x === x && !g2.kids.some((o) => Math.hypot(o.x - s.x, o.z - s.z) < 1.2));
+    return i ? pick(free2) : free2.sort((a, b) => Math.abs(a.z) - Math.abs(b.z))[0];
+  };
   let put = (team, i) => {
-    let post = L2.far && team ? L2.posts[L2.posts.length - 1 - (i % L2.posts.length)] : null,
+    let post = L2.far && !hill && team ? L2.posts[L2.posts.length - 1 - (i % L2.posts.length)] : null,
       turn = post === null ? i : Math.floor(i / L2.posts.length),
       s = spots(team)
         .filter((q2) => post === null || (q2.c.x > post - 2 && q2.c.x < post + 3))
@@ -293,7 +330,7 @@ export function createGame(
         ...(fort.length > 5 ? [3, 1, 5, 7] : [2, 4, 0]).map((i2) => fort[i2]).filter(Boolean),
         ...s.filter((q2) => q2.c.wall === void 0),
       ],
-      q = order[turn % order.length],
+      q = hill && team ? line(i) : order[turn % order.length],
       chief = team && L2.chief && !i;
     g2.kids.push({
       id: g2.kids.length,
@@ -415,6 +452,7 @@ export function createGame(
     };
   };
   function rolling(b, h) {
+    b.hill && (b.vx = Math.max(-hill.roll.most, b.vx - hill.roll.pull * h));
     ((b.vy -= 16 * h), (b.x += b.vx * h), (b.z += b.vz * h), (b.y += b.vy * h), b.y < b.r && ((b.y = b.r), (b.vy = 0)));
     for (let c of alive())
       !b.skip.includes(c.id) &&
@@ -425,17 +463,18 @@ export function createGame(
       (o) =>
         o.team !== b.team &&
         o.hp > 0 &&
+        !(b.hill && sunk(o) && o.low > 0.5) &&
         b.y - b.r < tall(o) &&
         Math.hypot(g2.where(o).x - b.x, g2.where(o).z - b.z) < b.r + FAT - 0.1,
     );
-    (k || b.x < FIELD2.x0 - 3 || b.x > FIELD2.x1 + 3 || b.z < FIELD2.z0 - 1.2 || b.z > FIELD2.z1 + 1.2) &&
+    (k || (b.hill && b.x < hill.end) || b.x < FIELD2.x0 - 3 || b.x > FIELD2.x1 + 3 || b.z < FIELD2.z0 - 1.2 || b.z > FIELD2.z1 + 1.2) &&
       ((b.gone = !0), tell("boom", { b }), k && !g2.over && hit(k, b));
   }
   let shot = 0,
     fire = (k, to) => {
       let a = ARMS[k.arm],
         b = a.r ? roll(k, to, a) : flight(hand(k), to, a.speed);
-      (g2.balls.push({ ...b, id: ++shot, team: k.team, own: shield(k, to)?.id, hurt: a.hurt, arm: k.arm, t: 0, by: k.id }),
+      (g2.balls.push({ ...b, id: ++shot, team: k.team, own: shield(k, to)?.id, from: hill && { x: k.x, z: k.z }, hurt: a.hurt, arm: k.arm, t: 0, by: k.id }),
         tell("throw", { k, arm: k.arm }));
     };
   function shoot(k, to, wait = 0.12) {
@@ -494,6 +533,9 @@ export function createGame(
   }
   ((g2.walk = (x, z, side = 0) => {
     let k = g2.lead[side];
+    // En la colina, tocar cerca de una trinchera es meterse en ella.
+    let ditch = hill?.lines.find((l) => Math.abs(l.x - x) < 1.3 && dug(l.x, z) > 0.6);
+    ditch && (x = ditch.x);
     return g2.over || g2.march || k.state === "throw" ? null : ((k.duck = !1), (k.want = null), go(k, x, z));
   }),
     (g2.behind = (x, z, side = 0) => {
@@ -570,7 +612,20 @@ export function createGame(
       T3 = Math.hypot(q.x - p.x, q.z - p.z) / ARMS[k.arm].speed + 0.16;
     shoot(k, short({ x: q.x + o.vx * T3 * LEAD, y: chest(o), z: q.z + o.vz * T3 * LEAD }), 0.16);
   };
+  // Apartarse de una mega-bola: agacharse en la trinchera o salir del carril.
+  function dodge(k) {
+    let o = k.state !== "run" && k.state !== "throw" && g2.danger(k);
+    if (!o) return !1;
+    k.state === "aim" && ((k.state = "idle"), (k.aim = null));
+    k.t = Math.max(k.t, 0.4);
+    if (!sunk(k) && !k.team) {
+      let side = (Math.sign(k.z - o.z) || 1) * (Math.abs(o.z) > 4 ? -Math.sign(o.z) * (Math.sign(k.z - o.z) || 1) : 1);
+      go(k, k.x, clamp(o.z + side * 2.3, FIELD2.z0, FIELD2.z1));
+    }
+    return !0;
+  }
   function think(k, dt) {
+    if (hill && dodge(k)) return;
     if ((k.t -= dt) > 0 || k.state === "run" || k.state === "throw") return;
     let own = duel3 || !k.team ? L2.mate : L2,
       rest = own.rest,
@@ -631,6 +686,46 @@ export function createGame(
       (k.rest = rest),
       (k.aim = { x: k.at.x, z: k.at.z }),
       tell("wind", { k }));
+  }
+  // Mientras quede en pie el jefe, bajan mega-bolas desde la cima.
+  function avalanche(dt) {
+    let { r, hurt, grow, v0 } = hill.roll,
+      [every, many] = L2.rolls,
+      chief = g2.kids.find((k) => k.chief);
+    if (chief.hp > 0 && (g2.nextRoll -= dt) <= 0) {
+      g2.nextRoll = every;
+      let lanes = [...hill.lanes].sort((a, b) => Math.abs(a - g2.me.z) - Math.abs(b - g2.me.z)),
+        first = rnd3() < 0.5 ? lanes[0] : pick(lanes);
+      // Con dos a la vez queda siempre un carril libre entre ellas.
+      let rest = lanes.filter((z) => Math.abs(z - first) > 3);
+      for (let z of [first, pick(rest)].slice(0, many)) {
+        let roll2 = { hill: !0, x: hill.start, z, t: -grow, grow };
+        (g2.rolls.push(roll2), tell("rumble", { roll: roll2 }));
+      }
+    }
+    for (let o of g2.rolls)
+      (o.t += dt) >= 0 &&
+        ((o.gone = !0),
+        g2.balls.push({
+          id: ++shot,
+          hill: !0,
+          roll: o,
+          team: 1,
+          by: chief.id,
+          arm: "mega",
+          hurt,
+          r,
+          x: o.x,
+          y: r,
+          z: o.z,
+          vx: -v0,
+          vy: 0,
+          vz: 0,
+          t: 0,
+          skip: [],
+        }),
+        tell("roll", {}));
+    g2.rolls = g2.rolls.filter((o) => !o.gone);
   }
   return (
     (g2.step = (dt) => {
@@ -780,6 +875,7 @@ export function createGame(
                 o.hp > 0 &&
                 b.y < tall(o) &&
                 b.y > 0 &&
+                !(b.from && o.low > 0.5 && sunk(o) && dist(b.from, o) > hill.safe) &&
                 Math.hypot(g2.where(o).x - b.x, g2.where(o).z - b.z) < FAT * (o.chief ? 1.2 : 1) + 0.1,
             ),
             c = blocks2(b, b.own);
@@ -794,13 +890,14 @@ export function createGame(
         g2.march && g2.kids.every((k) => (k.team && !duel3) || k.state !== "run") && ((g2.march = !1), tell("fight")),
         !g2.over && !g2.march)
       ) {
+        hill && avalanche(dt);
         if (!g2.pickup && (g2.nextArm -= dt) <= 0) {
           let x,
             z,
             i = 0;
           do {
             let m = L2.far ? clamp(g2.me.x + ran3(2, 5), -1.6, FIELD2.x1 - 6) : 0;
-            ((x = duel3 ? ran3(-0.7, 0.7) : m + ran3(-1.6, 1)), (z = wide ? ran3(-6.6, 6.8) : ran3(-2.6, 2.6)));
+            ((x = duel3 ? ran3(-0.7, 0.7) : m + ran3(-1.6, 1)), (z = hill ? ran3(-5.5, 5.5) : wide ? ran3(-6.6, 6.8) : ran3(-2.6, 2.6)));
           } while (!(free(x, z) && free(x + 0.5, z) && free(x - 0.5, z)) && ++i < 40);
           ((g2.pickup = { x, z, arm: rnd3() < PICKUP.mega ? "mega" : pick(["sling", "cannon"]) }),
             tell("arrive", { p: g2.pickup }));

@@ -8,6 +8,7 @@ import { GANG } from "./kids.js";
 import { defence, flagpole } from "./props.js";
 import { choice } from "./choice.js";
 import { $, H2, scene, FACE, GEAR, edges, weather, once } from "./stage.js";
+import { lift, landscape } from "./slope.js";
 import { puppet } from "./puppet.js";
 
 export var myColor = () => (st.us === "fox" ? "#ff8a1f" : GANG[st.us].ui);
@@ -38,7 +39,7 @@ export var wallMesh = (w) => {
             once("d" + w.c.kind + w.c.stage + (w.c.id % 6), () => defence(w.c.kind, w.c.stage, w.c.id)),
             scene,
             w.c.x + w.ox,
-            0,
+            lift(w.c.x + w.ox - w.c.hx * 0.7),
             w.c.z,
           )
         : null));
@@ -55,8 +56,10 @@ export function battle2(n, { crew, fresh, from } = {}) {
         : createMirror(n, ...st.duel.squads, ask)
       : createGame(n, { at: st.ox, mode: st.demo ? 0 : st.mode, crew, lost: st.demo ? 0 : st.lost, squad: st.demo ? 3 : choice.squad + 1 })),
     st.duel && !st.duel.host && (st.g.L.id = "fox"),
+    landscape(),
     (edges[0].visible = !i),
-    (edges[1].visible = i === STREET - 1),
+    // Detrás del último nivel de calle, pinos; en la colina ya los pone la ladera.
+    (edges[1].visible = !st.duel && i === STREET - 2),
     (edges[1].position.x = st.ox + st.g.x1 + 23),
     st.demo && (st.g.me = {}),
     fresh)
@@ -88,7 +91,7 @@ export function battle2(n, { crew, fresh, from } = {}) {
         once("f" + gang, () => flagpole(gang)),
         scene,
         st.ox + x,
-        0,
+        lift(st.ox + x),
         -4.1,
       ),
     );
@@ -119,7 +122,7 @@ export var say = (text, color, road) => {
 };
 
 export var announce = () => {
-  (say(`¡Vienen los ${st.g.L.name}!`, GANG[st.g.L.id].ui, st.number),
+  (say(st.g.L.hill ? "¡La colina de los Yetis!" : `¡Vienen los ${st.g.L.name}!`, GANG[st.g.L.id].ui, st.number),
     st.g.L.id === "frog" && say("¡Vienen las Ranas!", GANG.frog.ui, st.number));
 };
 

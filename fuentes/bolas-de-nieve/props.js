@@ -88,7 +88,7 @@ var snowman = (n) => {
     C("#7a5aa8", [0, 2.5, 0], 0.26, 0.27, 0.45));
 };
 
-var pine = (s = 1) =>
+export var pine = (s = 1) =>
   at([0, 0, 0], [0, 0, 0], s, () => {
     C("#7b5136", [0, 0.3, 0], 0.16, 0.2, 0.7);
     for (let i = 0; i < 4; i++) {
@@ -303,7 +303,7 @@ var hydrant = (x, z) =>
       E(SNOW, [0, 0.87, 0], [0.2, 0.1, 0.2]));
   });
 
-var swings = (x, z) =>
+export var swings = (x, z) =>
   at([x, 0, z], [0, 0.1, 0], 1, () => {
     (both((s) =>
       both((q) =>
@@ -348,7 +348,7 @@ var swings = (x, z) =>
         E(SNOW, [u, 0.69, u * 0.3], [0.27, 0.08, 0.13]));
   });
 
-var slide = (x, z) =>
+export var slide = (x, z) =>
   at([x, 0, z], [0, -0.35, 0], 1.05, () => {
     both((s) => {
       (L(
@@ -392,7 +392,7 @@ var slide = (x, z) =>
       }));
   });
 
-var seesaw = (x, z) =>
+export var seesaw = (x, z) =>
   at([x, 0, z], [0, 0.4, 0], 1, () => {
     (spike("#4aa8ff", [0, 0, 0], 0.4, 0.7, [0, 1, 0], 6),
       at([0, 0.62, 0], [0, 0, 0.22], 1, () => {

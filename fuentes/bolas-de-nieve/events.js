@@ -1,6 +1,6 @@
 import { st } from "./state.js";
 import { add } from "./clay.js";
-import { STREET, MODES } from "./data.js";
+import { STREET, MODES, TEAMS } from "./data.js";
 import { remember } from "./choice.js";
 import { $, ran2, scene, burst, confetti, marks } from "./stage.js";
 import { after, wipe, power, wallMesh, battle2, say, announce, hud } from "./battle.js";
@@ -78,6 +78,13 @@ export var ON = {
   swap() {
     hud();
   },
+  // Crece una mega-bola en la cima.
+  rumble() {
+    sfx.rumble();
+  },
+  roll() {
+    sfx.mega();
+  },
   boom({ b }) {
     (burst(b.x + st.ox, 0.9, b.z, 46, 4.6),
       burst(b.x + st.ox, 0.4, b.z, 16, 3, "#e4edfb"),
@@ -120,6 +127,11 @@ export var ON = {
             after(5.4, () => {
               (st.mode++, battle2(st.number + 1, { fresh: !0 }), announce(), $("white").classList.remove("on"));
             }))
+          : TEAMS[st.number % STREET].hill
+            ? (after(2.2, () => $("white").classList.add("on")),
+              after(3, () => {
+                (battle2(st.number + 1, { fresh: !0 }), announce(), $("white").classList.remove("on"));
+              }))
           : after(2.3, () => {
               let crew = st.g.leave(),
                 from = st.ox + st.g.next;

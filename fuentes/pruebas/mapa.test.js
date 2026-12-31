@@ -22,7 +22,7 @@ test("la zona de juego dobla el ancho de la calle", () => {
 });
 
 test("se llega a pie a todos los escondites de los jardines", () => {
-  for (let n = 1; n <= STREET; n++) {
+  for (let n = 1; n < STREET; n++) {
     const g = ready(n);
     for (const [kind, x, z] of yards((n - 1) * 20, FIELD.x0, g.x1).hides) {
       const spot = g.behind(x, z);
