@@ -1,5 +1,6 @@
 import { st } from "./state.js";
 import { E, B, C, L, shape, at, slim, slab, spike, K } from "./clay.js";
+import { YARDS, SOUTH, FENCE, FRONT } from "./yards.js";
 import { TAU, H, both, SNOW, SNOW2, rnd2, ran, GANG, EARS, sling, cannon } from "./kids.js";
 
 var car = (c) => {
@@ -454,17 +455,17 @@ var angel = (x, z, ry) =>
       }));
   });
 
-var mounds = (x, z, w, d, n) => {
+var mounds = (x, z, w, d, n, flat = 1) => {
   for (let i = 0; i < n; i++)
     E(
       rnd2() < 0.5 ? SNOW : "#e9f0fb",
       [x + ran(-w, w), -0.05, z + ran(-d, d)],
-      [ran(0.5, 1.5), ran(0.12, 0.3), ran(0.4, 1.1)],
+      [ran(0.5, 1.5), ran(0.12, 0.3) * flat, ran(0.4, 1.1)],
     );
 };
 
 var parked = (x, z, ry, c) => at([x, 0, z], [0, ry, 0], 1.05, () => car(c));
-var N = -8;
+var N = FRONT;
 var S = 13.6;
 
 var PAINT = [
@@ -479,97 +480,71 @@ var PAINT = [
 var home = (i, x, north = 1, garage = 1) =>
   house(x, north ? N : S, north ? 0 : Math.PI, ...PAINT[(i + 60) % 6], garage);
 
-var SIDES = [
+var signpost = (x, z) =>
+  at([x, 0, z], [0, 0, 0], 1, () => {
+    (L(
+      "#8a6242",
+      [
+        [0, 0, 0],
+        [0, 2.1, 0],
+      ],
+      [0.06, 0.06],
+    ),
+      K("#f5b82e", [0, 2, 0.06], [0.34, 0.34, 0.03]),
+      E(SNOW, [0, 2.38, 0.06], [0.36, 0.08, 0.08]));
+  });
+
+// Cómo se dibuja cada cosa de la tabla de jardines.
+var THINGS = { mail, hydrant, lamp, hoop, sign: signpost, swings, slide, seesaw };
+var SOLID = {
+  tree: (x, z) => at([x, 0, z], [0, x, 0], 1, bare),
+  pine: (x, z) => at([x, 0, z], [0, x, 0], 1.25, () => pine(1)),
+  van: (x, z, color) => parked(x, z, H, color),
+};
+
+// Adornos con los que no se choca nadie.
+var EXTRAS = [
+  () => (sled(8.6, -7.4, 0.5), angel(-3.6, 7.2, 0.6)),
   () => {
-    (home(0, -5.6),
-      home(1, 4.6),
-      fence(-9.6, -5.5, 8),
-      fence(-4.6, -5.5, 6),
-      fence(0.8, -5.5, 7),
-      fence(5.2, -5.5, 8),
-      mail(-1.2, -4.9),
-      mail(4.7, -4.9),
-      hydrant(-6, -4.6),
-      at([-0.6, 0, -7.4], [0, 0, 0], 1, bare),
-      sled(8.4, -6.6, 0.5),
-      angel(-7.4, 7.4, 0.6));
-  },
-  () => {
-    (swings(-4.6, -7.8), slide(0.4, -7.6), seesaw(5.2, -6.8));
     for (let [x, z, s] of [
-      [-8.6, -8.6, 1.3],
-      [-7, -10.6, 1.5],
-      [-2, -10.5, 1.3],
-      [3, -10.8, 1.6],
-      [7.6, -9.8, 1.4],
-      [9.4, -7.6, 1.1],
-      [-0.4, -12.5, 1.7],
-      [5.4, -12.6, 1.5],
+      [-8.6, -10.2, 1.3],
+      [-6.6, -11.6, 1.5],
+      [-2, -11, 1.3],
+      [3, -11.3, 1.6],
+      [7.6, -10.6, 1.4],
+      [-0.4, -13, 1.7],
+      [5.4, -13, 1.5],
     ])
       at([x, 0, z], [0, x, 0], s, () => pine(1));
-    (lamp(-2.6, -5.2), lamp(7.4, -5.2), angel(2.6, 7, -0.5), sled(-6, 6.4, -0.6));
+    (angel(0.2, 7, -0.5), sled(-4.8, 6.6, -0.6));
   },
+  () => parked(-5.6, 10.9, H, "#8fb7d9"),
   () => {
-    (home(2, -4.9),
-      home(3, 5.4),
-      hoop(9.2, -7),
-      parked(-7.4 + 8.1, -5.9, H, "#f2b632"),
-      fence(-9.4, -5.5, 12),
-      mail(2.6, -4.9),
-      hydrant(8.4, -4.6),
-      at([-9.4, 0, -7.4], [0, 1, 0], 1, bare),
-      parked(-5.6, 9.4, H, "#8fb7d9"));
+    (at([1.4, 0, -10.2], [0, 0, 0], 1.4, () => pine(1)), angel(5, 7.4, 1.2));
   },
-  () => {
-    (home(4, -5.4, 1, 0),
-      home(5, 5, 1, 0),
-      at([0, 0, -7.6], [0, 0, 0], 1.25, () => pine(1)),
-      at([1.4, 0, -9.6], [0, 0, 0], 1.4, () => pine(1)),
-      fence(-9.5, -5.5, 9),
-      fence(4.6, -5.5, 9),
-      hoop(-1.8, -6.6),
-      mail(-3.4, -4.9),
-      lamp(9, -4.9),
-      at([-1.4, 0, -4.8], [0, 0, 0], 1, () => {
-        (L(
-          "#8a6242",
-          [
-            [0, 0, 0],
-            [0, 2.1, 0],
-          ],
-          [0.06, 0.06],
-        ),
-          K("#f5b82e", [0, 2, 0.06], [0.34, 0.34, 0.03]),
-          E(SNOW, [0, 2.38, 0.06], [0.36, 0.08, 0.08]));
-      }),
-      angel(5, 7.4, 1.2));
-  },
-  () => {
-    (home(1, -5.8),
-      home(2, 4.4),
-      fence(-9.6, -5.5, 8),
-      fence(-3.4, -5.5, 5),
-      fence(0.8, -5.5, 14),
-      mail(-1, -4.9),
-      hydrant(4.8, -4.6),
-      at([9.2, 0, -7], [0, 2, 0], 1, bare),
-      lamp(-6.6, -4.9),
-      sled(0, 6.6, 0.2));
-  },
+  () => sled(4.4, 6.6, 0.2),
 ];
 
 export var block = (i) =>
   shape(() =>
     slim(() => {
-      ((st.dice = 97 + i * 31), ((i %= 5) < 0 ? () => {} : SIDES[i])());
-      for (let x of [-9, -4, 1, 6]) fence(x, 5.7, 7);
+      st.dice = 97 + i * 31;
+      i %= 5;
+      let yard = YARDS[i];
+      for (let [color, x, garage] of yard.homes) home(color, x, 1, garage);
+      for (let [x, n] of yard.fences) fence(x, FENCE.north, n);
+      for (let [x, n] of SOUTH) fence(x, FENCE.south, n);
+      for (let [kind, x, z] of yard.things) THINGS[kind](x, z);
+      for (let [kind, x, z, color] of yard.solid) SOLID[kind](x, z, color);
+      EXTRAS[i]();
       (home(i + 3, -5.4, 0), home(i + 5, 4.8, 0), mail(-1.6, 5.2, Math.PI), at([-9.6, 0, 11.4], [0, 0, 0], 1, bare));
       for (let k = 0; k < 3; k++) {
         let x = ran(-9, 9);
-        (E("#4c8a5a", [x, 0.25, 8.8], [0.5, 0.4, 0.45]), E(SNOW, [x, 0.48, 8.8], [0.45, 0.24, 0.42]));
+        (E("#4c8a5a", [x, 0.25, 9.3], [0.5, 0.4, 0.45]), E(SNOW, [x, 0.48, 9.3], [0.45, 0.24, 0.42]));
       }
-      (mounds(0, -6.6, 10, 1, 9),
-        mounds(0, 8, 10, 1.8, 14),
+      (mounds(0, -6.9, 10, 1, 9, 0.45),
+        mounds(0, 6.9, 10, 0.9, 8, 0.45),
+        mounds(0, 10.2, 10, 1.2, 9),
         both((s) => {
           for (let x = -10; x < 10; x += 1.55)
             E(SNOW, [x, 0, 4.15 * s + ran(-0.1, 0.1)], [ran(0.95, 1.2), ran(0.12, 0.2), ran(0.3, 0.42)]);

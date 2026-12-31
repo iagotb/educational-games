@@ -72,7 +72,7 @@ export function pose(p, dt, clock2, ox2) {
   ((p.sit = near3(p.sit, out ? 1 : 0, Math.min(1, dt * 9))),
     (p.joy = Math.max(0, p.joy - dt)),
     root.position.set(
-      k.x + ox2,
+      k.x + (k.slip ?? 0) + ox2,
       glad
         ? Math.abs(Math.sin(clock2 * 8 + p.step)) * 0.45
         : run

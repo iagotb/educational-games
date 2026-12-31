@@ -200,6 +200,8 @@ export var KINDS = {
   heap: { hx: 0.8, hz: 0.8, h: [1.4, 0.8], life: 3 },
   bin: { hx: 0.42, hz: 0.42, h: [1.35], life: 1 / 0 },
   tree: { hx: 0.35, hz: 0.35, h: [3.4], life: 1 / 0 },
+  pine: { hx: 0.4, hz: 0.4, h: [3.4], life: 1 / 0 },
+  van: { hx: 0.86, hz: 1.86, h: [1.75], life: 1 / 0 },
 };
 
 export var WALLS = { fort: 5, castle: 8 };

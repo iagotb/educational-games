@@ -53,7 +53,7 @@ export function battle2(n, { crew, fresh, from } = {}) {
       ? st.duel.host
         ? createGame(n, { duel: !0, squad: st.duel.squads[0], foe: st.duel.squads[1] })
         : createMirror(n, ...st.duel.squads, ask)
-      : createGame(n, { crew, lost: st.demo ? 0 : st.lost, squad: st.demo ? 3 : choice.squad + 1 })),
+      : createGame(n, { at: st.ox, crew, lost: st.demo ? 0 : st.lost, squad: st.demo ? 3 : choice.squad + 1 })),
     st.duel && !st.duel.host && (st.g.L.id = "fox"),
     (edges[0].visible = !i),
     (edges[1].visible = i === STREET - 1),
@@ -63,7 +63,7 @@ export function battle2(n, { crew, fresh, from } = {}) {
   ) {
     ((st.foxes = wipe(st.foxes)), (st.leftovers = wipe(st.leftovers)));
     for (let w of st.walls) w.mesh?.removeFromParent();
-    ((st.walls = []), (st.focus = st.ox));
+    ((st.walls = []), (st.focus = st.ox), (st.focusZ = 0));
   }
   (st.leftovers.push(...st.rivals),
     fresh && (st.leftovers = wipe(st.leftovers)),
@@ -76,7 +76,7 @@ export function battle2(n, { crew, fresh, from } = {}) {
     : (st.foxes = mine.map((k) => puppet(k, st.us)));
   for (let c of st.g.covers) {
     let w = { c, ox: st.ox, n };
-    (wallMesh(w), st.walls.push(w));
+    (c.fixed || wallMesh(w), st.walls.push(w));
   }
   poles.splice(0).forEach((m) => m.removeFromParent());
   for (let [t, gang, x] of [

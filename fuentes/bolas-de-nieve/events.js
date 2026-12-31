@@ -47,7 +47,7 @@ export var ON = {
       }),
       (w.mesh = null),
       (st.shake = 0.25)),
-      wallMesh(w),
+      c.fixed || wallMesh(w),
       burst(c.x + st.ox, st.g.high(c) + 0.2, c.z, 12, 2.4, "#e4edfb"),
       sfx.crumble());
   },

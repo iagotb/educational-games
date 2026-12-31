@@ -8,6 +8,7 @@ export const st = {
   live: !1,
   ox: 0,
   focus: 0,
+  focusZ: 0,
   foxes: [],
   rivals: [],
   leftovers: [],

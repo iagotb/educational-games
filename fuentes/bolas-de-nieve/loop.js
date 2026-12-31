@@ -5,6 +5,7 @@ import { note } from "./mirror.js";
 import { GANG } from "./kids.js";
 import {
   $,
+  FACE,
   near3,
   ran2,
   renderer,
@@ -48,6 +49,7 @@ export function tick(dt) {
       st.g.L.far && st.g.me?.x !== void 0 && !st.g.march ? Math.max(0, Math.min(st.g.x1 - FIELD.x1, st.g.me.x + 4)) : 0,
     gap = st.ox + lead - st.focus;
   ((st.focus += Math.sign(gap) * Math.min(Math.abs(gap), dt * Math.min(9, 0.4 + Math.abs(gap) * 1.7))),
+    followZ(dt),
     look(),
     steer());
   for (let p of st.foxes) pose(p, dt, st.clock, st.ox);
@@ -150,7 +152,7 @@ export function tick(dt) {
       u = worn ? 1 - m.tired / ARM.tired : m.power,
       sway = (power.shake = Math.max(0, (power.shake ?? 0) - dt)) > 0 ? Math.sin(st.clock * 60) * 0.1 : 0;
     for (let r of [meRing, power])
-      (r.position.set(m.x + st.ox + sway, 0.06, m.z + m.lean), r.scale.setScalar(1 + Math.sin(st.clock * 5) * 0.04));
+      (r.position.set(m.x + (m.slip ?? 0) + st.ox + sway, 0.06, m.z + m.lean), r.scale.setScalar(1 + Math.sin(st.clock * 5) * 0.04));
     ((power.position.y = 0.08),
       power.geometry.setDrawRange(0, 0),
       (power.arc = u),
@@ -167,7 +169,7 @@ export function tick(dt) {
   ) {
     hitRing.t -= dt;
     let w = hitRing.who;
-    (hitRing.position.set(w.x + st.ox, 0.07, w.z + w.lean),
+    (hitRing.position.set(w.x + (w.slip ?? 0) + st.ox, 0.07, w.z + w.lean),
       (hitRing.material.opacity = Math.min(1, hitRing.t * 3)),
       hitRing.scale.setScalar(1 + hitRing.t * 0.5),
       (hitRing.visible = hitRing.t > 0));
@@ -185,6 +187,40 @@ export function tick(dt) {
       (st.live && st.duel && !m.duck && st.g.balls.some((b) => b.team && st.g.kids[b.by]?.at === m));
     ($("duck").classList.toggle("now", aimed), $("duck").setAttribute("aria-pressed", !!m?.duck), teach(aimed));
   }
+  spy();
+}
+
+// La cámara solo se mueve a lo ancho cuando el jugador se mete en un jardín.
+function followZ(dt) {
+  let z = 0,
+    m = st.g.me;
+  if (st.g.wide && !st.demo && !st.g.march && m?.z !== void 0) {
+    z = m.z - Math.max(-2.4, Math.min(2.4, m.z));
+    z = Math.max(st.g.z0 - FIELD.z0, Math.min(st.g.z1 - FIELD.z1, z * 1.4));
+  }
+  let gap = z - st.focusZ;
+  st.focusZ += Math.sign(gap) * Math.min(Math.abs(gap), dt * Math.min(7, 0.2 + Math.abs(gap) * 2.2));
+}
+
+// Caritas en el borde para los rivales a tiro que no se ven.
+function spy() {
+  let box = $("spies"),
+    n = 0;
+  if (st.live && st.g.wide)
+    for (let p of st.rivals) {
+      if (p.k.hp <= 0 || !st.g.near(p.k, st.g.me)) continue;
+      let [x, y] = screen(p.k.x + st.ox, 1, p.k.z);
+      if (x > -10 && x < innerWidth + 10 && y > -10 && y < innerHeight + 10) continue;
+      let img = box.children[n] ?? box.appendChild(new Image());
+      n++;
+      if (img.src !== FACE[p.gang]) img.src = FACE[p.gang];
+      img.alt = "";
+      img.hidden = !1;
+      img.classList.toggle("aim", p.k.state === "aim");
+      img.style.left = Math.max(34, Math.min(innerWidth - 34, x)) + "px";
+      img.style.top = Math.max(110, Math.min(innerHeight - 150, y)) + "px";
+    }
+  for (let i = n; i < box.children.length; i++) box.children[i].hidden = !0;
 }
 
 var flying = new Set();
@@ -214,7 +250,7 @@ function teach(aimed) {
   ) {
     if ((idle += 0.016) > 1.6) {
       let c = st.g.covers
-        .filter((c2) => st.g.high(c2) > 0.95 && c2.x > st.g.me.x + 2.5 && c2.x < st.g.me.x + 9)
+        .filter((c2) => st.g.high(c2) > 0.95 && c2.x > st.g.me.x + 2.5 && c2.x < st.g.me.x + 9 && Math.abs(c2.z) < 4)
         .sort((a, b) => a.x - b.x)[0];
       ((at2 = screen((c ? c.x - c.hx - 0.5 : st.g.me.x + 5) + st.ox, 0.4, c ? c.z : st.g.me.z)),
         arrows() && (at2 = null));

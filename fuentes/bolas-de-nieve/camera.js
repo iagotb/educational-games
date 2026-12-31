@@ -25,13 +25,13 @@ export function resize() {
 }
 
 export function look() {
-  (camera.position.set(st.focus, 0.7, 0).addScaledVector(sight, 60),
-    camera.lookAt(st.focus, 0.7, 0),
+  (camera.position.set(st.focus, 0.7, st.focusZ).addScaledVector(sight, 60),
+    camera.lookAt(st.focus, 0.7, st.focusZ),
     st.shake > 0 && !calm && (camera.position.y += Math.sin(st.clock * 70) * st.shake * 0.35),
     camera.updateMatrixWorld(),
     street(),
-    sun.position.set(st.focus - 12, 24, 5),
-    sun.target.position.set(st.focus, 0, 0));
+    sun.position.set(st.focus - 12, 24, 5 + st.focusZ),
+    sun.target.position.set(st.focus, 0, st.focusZ));
 }
 
 export var screen = (x, y, z) => {

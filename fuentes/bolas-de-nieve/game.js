@@ -16,6 +16,7 @@ import {
   longMap,
   duel,
 } from "./data.js";
+import { WIDE, yards } from "./yards.js";
 
 var TALL = 2.3;
 var LOW = 1.45;
@@ -27,11 +28,14 @@ var CELL = 0.4;
 
 export function createGame(
   n,
-  { crew, lost: lost2 = 0, squad = 3, duel: duel3 = !1, foe = squad, rnd: rnd3 = Math.random } = {},
+  { crew, lost: lost2 = 0, squad = 3, duel: duel3 = !1, foe = squad, at: from2 = 0, rnd: rnd3 = Math.random } = {},
 ) {
   let L2 = duel3 ? duel(n, squad, foe) : battle(n, lost2, squad),
     CREW = squad,
-    FIELD2 = { ...FIELD, x1: L2.far ?? FIELD.x1 },
+    // «Contra otro» conserva la calle estrecha; el resto juega también en los jardines.
+    wide = !duel3,
+    FIELD2 = { ...FIELD, ...(wide ? WIDE : {}), x1: L2.far ?? FIELD.x1 },
+    yard = wide ? yards(from2, FIELD2.x0, FIELD2.x1) : { bars: [], solid: [], hides: [] },
     ran3 = (a, b) => a + rnd3() * (b - a),
     pick = (a) => a[Math.floor(rnd3() * a.length)],
     g2 = {
@@ -48,6 +52,9 @@ export function createGame(
       nextArm: PICKUP.first,
       march: !0,
       x1: FIELD2.x1,
+      z0: FIELD2.z0,
+      z1: FIELD2.z1,
+      wide,
       next: FIELD2.x1 - FIELD.x1 + BLOCK,
     };
   Object.defineProperty(g2, "me", {
@@ -58,7 +65,7 @@ export function createGame(
   });
   let led = (k) => g2.lead[k.team] === k,
     tell = (type, o = {}) => g2.events.push({ type, ...o });
-  g2.covers = (L2.map ?? (L2.far ? longMap(L2, L2.block) : MAPS[L2.block]))
+  g2.covers = [...(L2.map ?? (L2.far ? longMap(L2, L2.block) : MAPS[L2.block])), ...yard.hides, ...yard.solid]
     .flatMap(([kind, x, z], wall2) =>
       WALLS[kind]
         ? Array.from({ length: WALLS[kind] }, (_, i) => {
@@ -78,6 +85,8 @@ export function createGame(
       was: 0,
       left: KINDS[kind].life,
     }));
+  // Los sólidos de los jardines ya los dibuja la calle.
+  for (let c of g2.covers.slice(g2.covers.length - yard.solid.length)) c.fixed = !0;
   let high = (c) => c.h[c.stage] ?? 0,
     gap = (c, x, z) => Math.hypot(Math.max(0, Math.abs(x - c.x) - c.hx), Math.max(0, Math.abs(z - c.z) - c.hz)),
     standing = null,
@@ -91,7 +100,8 @@ export function createGame(
     wall,
     px = (i) => FIELD2.x0 + (i % nx) * CELL,
     pz = (i) => FIELD2.z0 + Math.floor(i / nx) * CELL,
-    free = (x, z) => !alive().some((c) => Math.abs(c.x - x) < c.hx + 0.36 && gap(c, x, z) < 0.36),
+    bump = (c, x, z) => Math.abs(c.x - x) < c.hx + 0.36 && gap(c, x, z) < 0.36,
+    free = (x, z) => !alive().some((c) => bump(c, x, z)) && !yard.bars.some((c) => bump(c, x, z)),
     map = () => {
       wall = new Uint8Array(nx * nz);
       for (let i = 0; i < nx * nz; i++) wall[i] = !free(px(i), pz(i));
@@ -160,13 +170,38 @@ export function createGame(
     }
     return out;
   }
-  let spots = (team) =>
-      alive()
-        .filter((c) => high(c) > 0.95 && (L2.far ? team || c.x < front() : team ? c.x > -1.2 : c.x < 1.2))
-        .flatMap((c) =>
-          [0].map((o) => ({ c, x: clamp(c.x + (team ? 1 : -1) * (c.hx + 0.56), FIELD2.x0, FIELD2.x1), z: c.z + o })),
-        )
-        .filter((s) => free(s.x, s.z)),
+  let sides = (c) => [
+      { c, x: c.x + c.hx + 0.56, z: c.z },
+      { c, x: c.x - c.hx - 0.56, z: c.z },
+      { c, x: c.x, z: c.z + c.hz + 0.56 },
+      { c, x: c.x, z: c.z - c.hz - 0.56 },
+    ],
+    inside = (x, z) => x >= FIELD2.x0 && x <= FIELD2.x1 && z >= FIELD2.z0 && z <= FIELD2.z1,
+    // ¿Queda el escondite entre este sitio y el rival?
+    screens = (s, o) => {
+      let ux = s.x - s.c.x,
+        uz = s.z - s.c.z,
+        vx = o.x - s.x,
+        vz = o.z - s.z;
+      return -(ux * vx + uz * vz) > 0.78 * Math.hypot(ux, uz) * Math.hypot(vx, vz);
+    },
+    // Rival más cercano: de él hay que cubrirse.
+    threat = (k) => foes(k).sort((a, b) => dist(k, a) - dist(k, b))[0],
+    onside = (team, c) => (L2.far ? team || c.x < front() : team ? c.x > -1.2 : c.x < 1.2),
+    spots = (team, from) =>
+      from
+        ? alive()
+            .filter((c) => high(c) > 0.95 && onside(team, c))
+            .flatMap(sides)
+            .filter((s) => inside(s.x, s.z) && screens(s, from) && free(s.x, s.z))
+        : alive()
+            .filter((c) => high(c) > 0.95 && onside(team, c) && Math.abs(c.z) < 4)
+            .map((c) => ({
+              c,
+              x: clamp(c.x + (team ? 1 : -1) * (c.hx + 0.56), FIELD2.x0, FIELD2.x1),
+              z: c.z,
+            }))
+            .filter((s) => free(s.x, s.z)),
     front = () => {
       let x = Math.min(...g2.kids.filter((o) => o.team && o.hp > 0).map((o) => o.x)) - 3;
       return g2.me ? Math.min(x, g2.me.x + 3) : 1.2;
@@ -176,16 +211,23 @@ export function createGame(
   g2.near = (k, o) => dist(k, o) <= reach(k);
   let foes = (k) => g2.kids.filter((o) => o.team !== k.team && o.hp > 0),
     pals = (k) => g2.kids.filter((o) => o.team === k.team && o.hp > 0),
-    shield = (k) =>
+    // Escondite que tapa a un niño; en el mapa ancho depende de por dónde venga el rival.
+    shield = (k, to = k.aim) =>
       alive()
-        .filter((c) => gap(c, k.x, k.z) < 0.95 && (k.team ? c.x < k.x : c.x > k.x))
+        .filter((c) => gap(c, k.x, k.z) < 0.95 && (wide ? between(c, k, to ?? threat(k)) : k.team ? c.x < k.x : c.x > k.x))
         .sort((a, b) => gap(a, k.x, k.z) - gap(b, k.x, k.z))[0];
+  function between(c, k, o) {
+    if (!o) return k.team ? c.x < k.x : c.x > k.x;
+    let ux = clamp(k.x, c.x - c.hx, c.x + c.hx) - k.x,
+      uz = clamp(k.z, c.z - c.hz, c.z + c.hz) - k.z;
+    return ux * (o.x - k.x) + uz * (o.z - k.z) > 0.5 * Math.hypot(ux, uz) * dist(o, k);
+  }
   g2.shield = shield;
   function hide(k, far) {
     let used = pals(k)
         .filter((o) => o !== k)
         .map((o) => o.goal ?? o),
-      all = spots(k.team).filter(
+      all = spots(k.team, wide ? threat(k) : null).filter(
         (s2) =>
           !used.some((o) => Math.hypot(o.x - s2.x, o.z - s2.z) < 0.8) &&
           Math.hypot(s2.x - k.x, s2.z - k.z) > (far ? 1 : 0) &&
@@ -230,6 +272,7 @@ export function createGame(
       home: q,
       duck: !1,
       lean: 0,
+      slip: 0,
       side: 0,
       ry: team ? -Math.PI / 2 : Math.PI / 2,
       hp: chief ? L2.chief : team ? (L2.theirs ?? 3) : L2.hits,
@@ -281,7 +324,7 @@ export function createGame(
         w = free(FIELD2.x1, z) ? z : ([-3, -1, 0, 1, 3].find((v) => free(FIELD2.x1, v)) ?? 0);
       return { x: k.x - g2.next, z: k.z, way: [...route(k.x, k.z, FIELD2.x1, w)].map(([x, z2]) => [x - g2.next, z2]) };
     })),
-    (g2.where = (k) => ({ x: k.x, z: k.z + k.lean })));
+    (g2.where = (k) => ({ x: k.x + k.slip, z: k.z + k.lean })));
   let tall = (k) => near(TALL, LOW, k.low) * (k.chief ? 1.2 : 1);
   g2.tall = tall;
   let chest = (k) => (k.low > 0.5 ? 0.8 : 1.75),
@@ -310,7 +353,7 @@ export function createGame(
           );
   g2.preview = (k, to) => {
     let b = flight(hand(k), to, ARMS[k.arm].speed),
-      own = shield(k)?.id,
+      own = shield(k, to)?.id,
       out = [],
       stop = null;
     for (let t = 0; t <= b.T; t += 0.02) {
@@ -352,14 +395,14 @@ export function createGame(
         b.y - b.r < tall(o) &&
         Math.hypot(g2.where(o).x - b.x, g2.where(o).z - b.z) < b.r + FAT - 0.1,
     );
-    (k || b.x < FIELD2.x0 - 3 || b.x > FIELD2.x1 + 3 || Math.abs(b.z) > FIELD2.z1 + 1.2) &&
+    (k || b.x < FIELD2.x0 - 3 || b.x > FIELD2.x1 + 3 || b.z < FIELD2.z0 - 1.2 || b.z > FIELD2.z1 + 1.2) &&
       ((b.gone = !0), tell("boom", { b }), k && !g2.over && hit(k, b));
   }
   let shot = 0,
     fire = (k, to) => {
       let a = ARMS[k.arm],
         b = a.r ? roll(k, to, a) : flight(hand(k), to, a.speed);
-      (g2.balls.push({ ...b, id: ++shot, team: k.team, own: shield(k)?.id, hurt: a.hurt, arm: k.arm, t: 0, by: k.id }),
+      (g2.balls.push({ ...b, id: ++shot, team: k.team, own: shield(k, to)?.id, hurt: a.hurt, arm: k.arm, t: 0, by: k.id }),
         tell("throw", { k, arm: k.arm }));
     };
   function shoot(k, to, wait = 0.12) {
@@ -399,7 +442,8 @@ export function createGame(
       (k.shots = []),
       (k.aim = null),
       (k.z += k.lean),
-      (k.lean = 0),
+      (k.x += k.slip),
+      (k.lean = k.slip = 0),
       tell("out", { k }),
       !foes(g2.kids.find((o) => o.team !== k.team)).length)
     )
@@ -421,6 +465,16 @@ export function createGame(
   }),
     (g2.behind = (x, z, side = 0) => {
       let c = alive().find((c2) => gap(c2, x, z) < 0.55 && high(c2) > 0.95);
+      if (c && wide && g2.lead[side]) {
+        let list = foes(g2.lead[side]),
+          near2 = (s) => Math.hypot(s.x - x, s.z - z),
+          safe = (s) => list.reduce((n2, o) => n2 + (screens(s, o) ? 1 / (1 + dist(s, o)) : 0), 0);
+        return (
+          sides(c)
+            .filter((s) => inside(s.x, s.z) && free(s.x, s.z))
+            .sort((a, b) => safe(b) - safe(a) || near2(a) - near2(b))[0] ?? null
+        );
+      }
       return c ? { c, x: c.x + (side ? 1 : -1) * (c.hx + 0.56), z: c.z } : null;
     }),
     (g2.duck = (on, side = 0) => {
@@ -645,16 +699,26 @@ export function createGame(
               (k.face = k.team ? -Math.PI / 2 : Math.PI / 2)));
         }
         let up = k.state === "aim" || k.state === "throw",
-          s = up ? shield(k) : null;
-        if (up && s && high(s) > 1.75) {
+          s = up ? shield(k) : null,
+          across = s && wide && Math.abs(k.z - s.z) - s.hz > Math.abs(k.x - s.x) - s.hx;
+        if (up && s && high(s) > 1.75 && across) {
+          // Escondido por arriba o por abajo: se asoma hacia los lados.
+          k.side ||= Math.sign((k.aim?.x ?? s.x) - s.x) || 1;
+          let u = s.x + k.side * (s.hx + 0.5);
+          (u > FIELD2.x1 + 0.3 || u < FIELD2.x0 - 0.3) && (k.side *= -1);
+          k.slip = near(k.slip, s.x + k.side * (s.hx + 0.5) - k.x, Math.min(1, dt * 9));
+        } else if (up && s && high(s) > 1.75) {
           if (!k.side) {
             let o = (k.aim?.z ?? s.z) - s.z;
             k.side = Math.abs(k.z - s.z) > 0.15 ? Math.sign(k.z - s.z) : Math.sign(o) || 1;
             let w = s.z + k.side * (s.hz + 0.5);
-            Math.abs(w) > FIELD2.z1 + 0.3 && (k.side *= -1);
+            (w > FIELD2.z1 + 0.3 || w < FIELD2.z0 - 0.3) && (k.side *= -1);
           }
           k.lean = near(k.lean, s.z + k.side * (s.hz + 0.5) - k.z, Math.min(1, dt * 9));
-        } else (up || (k.side = 0), (k.lean = near(k.lean, 0, Math.min(1, dt * 9))));
+        } else
+          (up || (k.side = 0),
+            (k.lean = near(k.lean, 0, Math.min(1, dt * 9))),
+            (k.slip = near(k.slip, 0, Math.min(1, dt * 9))));
         k.low = near(
           k.low,
           k.state === "idle" && (led(k) ? k.duck : !g2.march || (k.team && !duel3)) ? 1 : 0,
@@ -697,7 +761,7 @@ export function createGame(
             i = 0;
           do {
             let m = L2.far ? clamp(g2.me.x + ran3(2, 5), -1.6, FIELD2.x1 - 6) : 0;
-            ((x = duel3 ? ran3(-0.7, 0.7) : m + ran3(-1.6, 1)), (z = ran3(-2.6, 2.6)));
+            ((x = duel3 ? ran3(-0.7, 0.7) : m + ran3(-1.6, 1)), (z = wide ? ran3(-6.6, 6.8) : ran3(-2.6, 2.6)));
           } while (!(free(x, z) && free(x + 0.5, z) && free(x - 0.5, z)) && ++i < 40);
           ((g2.pickup = { x, z, arm: rnd3() < PICKUP.mega ? "mega" : pick(["sling", "cannon"]) }),
             tell("arrive", { p: g2.pickup }));

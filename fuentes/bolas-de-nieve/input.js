@@ -34,19 +34,24 @@ export function touch(x, y) {
   if (far(...screen(m.x + st.ox, 0.8, m.z)) < unit() * 0.7) return duck();
   let p = ground(x, y, 0.55),
     c = st.g.behind(p.x - st.ox, p.z);
-  if (
-    c &&
-    c.c.x > (st.g.L.far ? st.g.me.x + 2.2 : 1.3) &&
-    (c.c.life !== 1 / 0 || st.g.me.arm === "mega") &&
-    !(st.g.L.far && !st.g.kids.some((k) => k.team && k.hp > 0 && Math.abs(k.x - c.c.x) < 3.5))
-  ) {
+  if (c && (c.c.life !== 1 / 0 || st.g.me.arm === "mega") && guarded(c.c)) {
     st.g.wreck(c.c) && ((hitRing.who = { x: c.c.x, z: c.c.z, lean: 0 }), (hitRing.t = 0.8));
     return;
   }
   if (keys) return;
-  let q = c && c.c.x < (st.g.L.far ? 99 : 2) ? c : (({ x: x2, z }) => ({ x: x2 - st.ox, z }))(ground(x, y, 0)),
-    to = st.g.walk(Math.max(FIELD.x0, Math.min(st.g.x1, q.x)), Math.max(FIELD.z0, Math.min(FIELD.z1, q.z)));
+  let q = c && (st.g.wide || c.c.x < 2) ? c : (({ x: x2, z }) => ({ x: x2 - st.ox, z }))(ground(x, y, 0)),
+    to = st.g.walk(Math.max(FIELD.x0, Math.min(st.g.x1, q.x)), Math.max(st.g.z0 ?? FIELD.z0, Math.min(st.g.z1 ?? FIELD.z1, q.z)));
   to && (sfx.step(), flash(goalRing, to.x + st.ox, to.z));
+}
+
+// Tocar un escondite: si lo usa un rival se le tira; si no, se va detrás.
+function guarded(c) {
+  if (!st.g.wide) return c.x > 1.3;
+  let m = st.g.me;
+  return (
+    Math.hypot(c.x - m.x, c.z - m.z) > 2 &&
+    st.g.kids.some((k) => k.team && k.hp > 0 && Math.hypot(k.x - c.x, k.z - c.z) < 2.6 + (c.wall === void 0 ? 0 : 0.8))
+  );
 }
 
 export function duck() {
