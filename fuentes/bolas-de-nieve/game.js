@@ -28,9 +28,9 @@ var CELL = 0.4;
 
 export function createGame(
   n,
-  { crew, lost: lost2 = 0, squad = 3, duel: duel3 = !1, foe = squad, at: from2 = 0, rnd: rnd3 = Math.random } = {},
+  { crew, lost: lost2 = 0, squad = 3, duel: duel3 = !1, foe = squad, at: from2 = 0, mode = 0, rnd: rnd3 = Math.random } = {},
 ) {
-  let L2 = duel3 ? duel(n, squad, foe) : battle(n, lost2, squad),
+  let L2 = duel3 ? duel(n, squad, foe) : battle(n, lost2, squad, mode),
     CREW = squad,
     // «Contra otro» conserva la calle estrecha; el resto juega también en los jardines.
     wide = !duel3,
@@ -187,7 +187,8 @@ export function createGame(
     },
     // Rival más cercano: de él hay que cubrirse.
     threat = (k) => foes(k).sort((a, b) => dist(k, a) - dist(k, b))[0],
-    onside = (team, c) => (L2.far ? team || c.x < front() : team ? c.x > -1.2 : c.x < 1.2),
+    onside = (team, c) =>
+      L2.far ? team || c.x < front() : team ? c.x > (L2.plan && g2.me ? Math.min(-1.2, g2.me.x + 2.5) : -1.2) : c.x < 1.2,
     spots = (team, from) =>
       from
         ? alive()
@@ -223,7 +224,38 @@ export function createGame(
     return ux * (o.x - k.x) + uz * (o.z - k.z) > 0.5 * Math.hypot(ux, uz) * dist(o, k);
   }
   g2.shield = shield;
-  function hide(k, far) {
+  // Reparto de papeles: en grupo, la mitad del equipo rodea, cada uno por un lado.
+  let mates = (k) => g2.kids.filter((o) => o.team === k.team && !led(o)),
+    flanker = (k) => L2.plan === "group" && !k.chief && mates(k).indexOf(k) % 2 === 1,
+    wing = (k) => (mates(k).indexOf(k) % 4 === 1 ? -1 : 1),
+    partner = (k) => {
+      let all = mates(k),
+        i = all.indexOf(k);
+      return all[i % 2 ? i - 1 : i + 1];
+    },
+    shifting = (k) => k?.hp > 0 && k.state === "run" && k.shift,
+    // ¿Le toca cambiar de sitio? Nunca a la vez que quien le cubre.
+    turn2 = (k) => {
+      if (!L2.every || (k.thrown ?? 0) < L2.every + (k.team ? 0 : 1)) return !1;
+      return L2.plan === "pairs" ? !shifting(partner(k)) : mates(k).filter(shifting).length < Math.ceil(pals(k).length / 2);
+    },
+    // Quien se queda aprovecha para tirar mientras el compañero corre.
+    coverMe = (k) => {
+      let list = L2.plan === "pairs" ? [partner(k)] : mates(k).filter((o) => !flanker(o));
+      for (let o of list) if (o && o !== k && o.hp > 0 && o.state === "idle") o.t = Math.min(o.t, 0.25);
+    },
+    // Cuanto menor, mejor sitio para avanzar o rodear al rival `o`.
+    worth = (k, o, s) => {
+      let far = Math.hypot(s.x - o.x, s.z - o.z),
+        cost2 = Math.hypot(s.x - k.x, s.z - k.z) * 0.5 + Math.abs(far - (flanker(k) ? 5.5 : 7.5));
+      flanker(k) && (cost2 -= Math.min(5, Math.max(0, (s.z - o.z) * wing(k))) * 0.9);
+      return far < 3 ? cost2 + 20 : cost2;
+    };
+  function shift(k) {
+    let o = threat(k);
+    ((k.thrown = 0), (k.shift = !0), hide(k, !0, (s) => worth(k, o, s)), k.state === "run" && coverMe(k));
+  }
+  function hide(k, far, rank) {
     let used = pals(k)
         .filter((o) => o !== k)
         .map((o) => o.goal ?? o),
@@ -231,14 +263,15 @@ export function createGame(
         (s2) =>
           !used.some((o) => Math.hypot(o.x - s2.x, o.z - s2.z) < 0.8) &&
           Math.hypot(s2.x - k.x, s2.z - k.z) > (far ? 1 : 0) &&
-          (!L2.far || (k.team ? Math.abs(s2.x - k.home.x) < 4.5 : !g2.me || Math.abs(s2.x - g2.me.x) < 5)),
+          (!L2.far || (k.team ? Math.abs(s2.x - k.home.x) < (rank ? 6.5 : 4.5) : !g2.me || Math.abs(s2.x - g2.me.x) < 5)),
       );
     if (!all.length)
       return L2.far && !k.team && g2.me?.x > k.x + 3
         ? go(k, g2.me.x - 1, clamp(g2.me.z + (k.id - 1) * 1.6, -3.2, 3.2))
         : go(k, clamp(k.x + (k.team ? 1 : -1), FIELD2.x0, FIELD2.x1), ran3(-3, 3));
-    all.sort((a, b) => Math.hypot(a.x - k.x, a.z - k.z) - Math.hypot(b.x - k.x, b.z - k.z));
-    let s = all[Math.floor(rnd3() * Math.min(3, all.length))];
+    let cost = rank ?? ((s2) => Math.hypot(s2.x - k.x, s2.z - k.z));
+    all.sort((a, b) => cost(a) - cost(b));
+    let s = all[Math.floor(rnd3() * Math.min(rank ? 2 : 3, all.length))];
     go(k, s.x, s.z);
   }
   function go(k, x, z) {
@@ -569,7 +602,11 @@ export function createGame(
       return;
     k.fetch = !1;
     let s = shield(k);
-    if (!s || high(s) < 0.95 || (k.moved === !1 && rnd3() < (k.team && !duel3 ? L2.move : 0.15))) {
+    if (s && high(s) >= 0.95 && turn2(k)) {
+      (shift(k), (k.t = ran3(0.3, 0.7)));
+      return;
+    }
+    if (!s || high(s) < 0.95 || (k.moved === !1 && !L2.every && rnd3() < (k.team && !duel3 ? L2.move : 0.15))) {
       ((k.moved = !0), hide(k, !!s), (k.t = ran3(0.5, 1.1)));
       return;
     }
@@ -586,6 +623,7 @@ export function createGame(
       return;
     }
     k.moved = !1;
+    k.thrown = (k.thrown ?? 0) + 1;
     let seen = can.filter((o) => o.low < 0.5);
     ((k.at = pick(seen.length && rnd3() < 0.7 ? seen : can)),
       (k.state = "aim"),
@@ -681,6 +719,7 @@ export function createGame(
             k.path.length ||
               ((k.state = "idle"),
               (k.goal = null),
+              (k.shift = !1),
               (k.face = k.team ? -Math.PI / 2 : Math.PI / 2),
               led(k) || (k.t = Math.max(k.t, ran3(0.4, 1)))));
         }

@@ -14,6 +14,7 @@ export const st = {
   leftovers: [],
   walls: [],
   number: 1,
+  mode: 0,
   lost: 0,
   timers: [],
   clock: 0,

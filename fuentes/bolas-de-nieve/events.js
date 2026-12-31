@@ -1,13 +1,24 @@
 import { st } from "./state.js";
 import { add } from "./clay.js";
-import { STREET } from "./data.js";
+import { STREET, MODES } from "./data.js";
 import { remember } from "./choice.js";
 import { $, ran2, scene, burst, confetti, marks } from "./stage.js";
 import { after, wipe, power, wallMesh, battle2, say, announce, hud } from "./battle.js";
 import { sfx } from "./sound.js";
 import { duelOver } from "./versus.js";
+import { cover } from "./menu.js";
 
 export var dial = (u) => power.geometry.setDrawRange(0, Math.round(u * 36) * 48);
+
+// Se ha ganado el último nivel del modo más difícil: fiesta y vuelta al menú.
+function champions() {
+  remember(1, st.mode);
+  for (let p of st.foxes) p.joy = 9;
+  after(0.7, () => say("¡Sois los campeones de la nieve!", "#e2542f"));
+  for (let s of [1.2, 2.8, 4.4, 6]) after(s, () => (confetti(), sfx.win()));
+  after(8.2, () => $("white").classList.add("on"));
+  after(9, cover);
+}
 
 export var ON = {
   fight() {
@@ -98,14 +109,16 @@ export var ON = {
     if ((hud(), ($("gear").hidden = !0), win)) {
       ((st.lost = 0), sfx.win(), confetti());
       let last2 = st.number % STREET === 0;
-      (remember(st.number + 1),
-        after(0.7, () => say(last2 ? "¡La calle es vuestra!" : "¡Bien!", "#4fa85a")),
+      if (last2 && st.mode === MODES.length - 1) return champions();
+      (remember(st.number + 1, last2 ? st.mode + 1 : st.mode),
+        after(0.7, () => say(last2 ? `¡Modo ${MODES[st.mode].name} superado!` : "¡Bien!", "#4fa85a")),
         last2
           ? (after(1.6, confetti),
             after(3.2, confetti),
+            after(3, () => say(`¡Ahora, modo ${MODES[st.mode + 1].name}!`, "#2f5f9e")),
             after(4.6, () => $("white").classList.add("on")),
             after(5.4, () => {
-              (battle2(st.number + 1, { fresh: !0 }), announce(), $("white").classList.remove("on"));
+              (st.mode++, battle2(st.number + 1, { fresh: !0 }), announce(), $("white").classList.remove("on"));
             }))
           : after(2.3, () => {
               let crew = st.g.leave(),

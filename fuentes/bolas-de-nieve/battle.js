@@ -53,7 +53,7 @@ export function battle2(n, { crew, fresh, from } = {}) {
       ? st.duel.host
         ? createGame(n, { duel: !0, squad: st.duel.squads[0], foe: st.duel.squads[1] })
         : createMirror(n, ...st.duel.squads, ask)
-      : createGame(n, { at: st.ox, crew, lost: st.demo ? 0 : st.lost, squad: st.demo ? 3 : choice.squad + 1 })),
+      : createGame(n, { at: st.ox, mode: st.demo ? 0 : st.mode, crew, lost: st.demo ? 0 : st.lost, squad: st.demo ? 3 : choice.squad + 1 })),
     st.duel && !st.duel.host && (st.g.L.id = "fox"),
     (edges[0].visible = !i),
     (edges[1].visible = i === STREET - 1),

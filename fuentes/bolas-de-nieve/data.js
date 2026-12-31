@@ -154,14 +154,22 @@ var SQUAD = {
 export var ARM = { cost: 0.2, rest: 0.09, duck: 0.4, tired: 3.2 };
 export var REACH = 12.5;
 export var STREETS = ["day", "dusk", "night"];
-var HARDER = { rest: 0.92, wind: 0.94, err: 0.93, most: 4 };
+
+// Dificultad. `every`: tiros antes de cambiar de sitio (0 = solo a veces, según el equipo).
+// `plan`: «pairs», uno cubre y otro avanza; «group», unos cubren y otros rodean.
+export var MODES = [
+  { name: "Fácil", every: 0, plan: null, more: 0, rest: 1, wind: 1, err: 1, run: 1, mate: 1 },
+  { name: "Medio", every: 2, plan: "pairs", more: 1, rest: 0.9, wind: 0.92, err: 0.9, run: 1.1, mate: 0.9 },
+  { name: "Difícil", every: 1, plan: "group", more: 2, rest: 0.8, wind: 0.85, err: 0.8, run: 1.2, mate: 0.8 },
+];
+var WARN = 1; // segundos de aviso que se respetan siempre antes de un tiro
 var EASE = { after: 2, rest: 1.35, wind: 1.3, err: 1.35 };
 
-export var battle = (n, lost2 = 0, squad = 3) => {
+export var battle = (n, lost2 = 0, squad = 3, mode = 0) => {
   let t = TEAMS[(n - 1) % STREET],
     street2 = Math.floor((n - 1) / STREET),
     q = SQUAD[squad],
-    k = Math.min(HARDER.most, street2),
+    m = MODES[mode],
     e = lost2 >= EASE.after ? EASE : { rest: 1, wind: 1, err: 1 };
   return {
     ...t,
@@ -170,12 +178,17 @@ export var battle = (n, lost2 = 0, squad = 3) => {
     squad,
     hits: q.hits,
     many: Math.max(1, Math.round(t.many * q.rivals)),
-    once: Math.min(t.once, q.once),
+    once: Math.min(t.once, q.once) + m.more,
+    mode,
+    every: m.every,
+    plan: m.plan,
     block: (n - 1) % STREET,
     light: STREETS[street2 % 3],
-    rest: t.rest * HARDER.rest ** k * e.rest,
-    wind: t.wind * HARDER.wind ** k * e.wind,
-    err: t.err * HARDER.err ** k * e.err,
+    rest: t.rest * m.rest * e.rest,
+    wind: Math.max(Math.min(t.wind, WARN), t.wind * m.wind) * e.wind,
+    err: t.err * m.err * e.err,
+    run: t.run * m.run,
+    mate: { rest: t.mate.rest * m.mate, err: t.mate.err * m.mate },
   };
 };
 

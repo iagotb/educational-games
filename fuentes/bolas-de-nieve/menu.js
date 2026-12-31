@@ -1,5 +1,5 @@
 import { st } from "./state.js";
-import { TEAMS, STREET } from "./data.js";
+import { TEAMS, STREET, MODES } from "./data.js";
 import { choice, save } from "./choice.js";
 import { $, FACE, DUCKED } from "./stage.js";
 import { battle2, announce } from "./battle.js";
@@ -33,6 +33,7 @@ for (let i of [0, 1, 2])
     ["Un jugador", "Dos jugadores", "Tres jugadores"][i],
   );
 
+MODES.forEach((m, i) => option("mode", i, m.name));
 ["Ratón", "Flechas"].forEach((t, i) => option("move", i, t));
 $("moverow").hidden = !matchMedia("(any-hover:hover) and (any-pointer:fine)").matches;
 ["Día", "Tarde", "Noche"].forEach((t, i) => option("street", i, t));
@@ -53,6 +54,7 @@ export function begin(n = choice.street * STREET + choice.team + 1) {
     (st.demo = !1),
     (st.live = !1),
     (st.lost = 0),
+    (st.mode = choice.mode),
     (st.taught = {}),
     (st.timers = []),
     held.clear(),
