@@ -1,0 +1,12 @@
+{
+  "name": "educational-games",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node fuentes/construir.mjs",
+    "test": "node --test fuentes"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2"
+  }
+}
