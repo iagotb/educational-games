@@ -1,0 +1,1832 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>¡Al autobús!</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&display=swap">
+<style>
+:root{color-scheme:light}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;background:#a9dfec;color:#3b2a22;font:600 18px/1.3 "Baloo 2",ui-rounded,system-ui,sans-serif;user-select:none;-webkit-user-select:none}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+[hidden]{display:none!important}
+#start{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;gap:14px;padding:4vh 20px 3vh;text-align:center;pointer-events:none}
+h1{margin:0;font-size:clamp(46px,14vmin,96px);font-weight:800;line-height:.95;color:#fffaf0;text-shadow:0 5px 0 #c23b34,0 0 26px #1e505c80}
+#msg{margin:0;max-width:21em;padding:9px 18px;border-radius:22px;background:#fffaf0;font-size:17px}
+#panel{pointer-events:auto;margin-top:auto;width:min(100%,430px);padding:12px;border-radius:26px;background:#fffaf0f2;display:grid;gap:7px}
+.row{display:flex;align-items:center;gap:10px}.row>span{width:66px;text-align:left;font-size:15px}.row>div{flex:1;display:flex;gap:6px;min-width:0}
+.row button{flex:1;min-width:0;height:44px;padding:0 4px;border:0;border-radius:15px;background:#dcebd2;color:#3b2a22;font:inherit;font-size:16px;line-height:1.05;cursor:pointer}
+.row button[aria-pressed=true]{background:#3d5a8a;color:#fffaf0}#theme{flex-wrap:wrap}#theme button{flex:1 1 30%}#level button{font-size:22px;font-weight:800}.dim{opacity:.4}
+#go{pointer-events:auto;width:92px;height:92px;border:0;border-radius:50%;background:#dd4a42;color:#fffaf0;box-shadow:0 9px 0 #9c2c27;display:grid;place-items:center;cursor:pointer;flex:none;opacity:.45;transition:opacity .3s}
+#go.ready{opacity:1}#go:active{transform:translateY(6px);box-shadow:0 3px 0 #9c2c27}#go svg{width:54px;height:54px}
+#back{position:fixed;bottom:12px;left:12px;height:46px;padding:0 16px 0 10px;border:0;border-radius:23px;background:#fffaf0d9;color:#3b2a22;font:inherit;font-size:15px;display:flex;align-items:center;gap:6px;cursor:pointer}
+#cheer{position:fixed;inset:0;display:grid;place-items:center;pointer-events:none}
+#cheer b{max-width:94vw;text-align:center;padding:.12em .5em;border-radius:.4em;background:#dd4a42;color:#fffaf0;font-size:clamp(54px,17vmin,130px);font-weight:800;line-height:1.15;box-shadow:0 .09em 0 #9c2c27;transform:rotate(-4deg);animation:pop .6s cubic-bezier(.2,1.7,.4,1) both}
+@keyframes pop{from{transform:scale(.2) rotate(12deg);opacity:0}}
+.num{position:fixed;margin:-.6em 0 0 -.5em;width:1em;text-align:center;pointer-events:none;font-size:clamp(54px,15vmin,96px);line-height:1;font-weight:800;color:#fffaf0;-webkit-text-stroke:.16em #1b2540;paint-order:stroke fill;animation:rise 1.3s ease-out both}
+@keyframes rise{0%{transform:scale(.2);opacity:0}18%{transform:scale(1.15);opacity:1}70%{opacity:1}100%{transform:translateY(-70px);opacity:0}}
+#note{position:fixed;left:16px;right:16px;bottom:70px;margin:auto;width:fit-content;padding:10px 18px;border-radius:22px;background:#fffaf0;font-size:16px;text-align:center}
+:focus-visible{outline:5px solid #3b2a22;outline-offset:3px}
+@media(max-width:480px) and (max-height:700px){h1{font-size:40px}#start{gap:9px;padding:10px 14px}#go{width:74px;height:74px}#panel{padding:9px;gap:5px}.row button{height:38px}}
+@media(max-width:345px){.row{gap:6px}.row>span{font-size:13px;width:54px}.row button{font-size:14px;padding:0}}
+@media(max-height:520px){#start{display:grid;grid-template-columns:1fr auto;align-items:center;justify-items:center;padding:3vh 24px;gap:6px 24px}h1{grid-column:1/-1;font-size:38px}#panel{margin:0;padding:8px 10px;width:min(100%,600px);gap:5px}#theme button{flex:1}.row button{height:38px}}
+@media(prefers-reduced-motion:reduce){#cheer b{animation:none}.num{animation:hold 1.3s both}@keyframes hold{0%,80%{opacity:1}100%{opacity:0}}}
+#home{position:fixed;top:12px;left:12px;width:50px;height:50px;border:0;border-radius:50%;background:#f5c847;color:#8a5a3a;box-shadow:0 5px 0 #c08a1f;display:grid;place-items:center;cursor:pointer;pointer-events:auto}#home:active{transform:translateY(4px);box-shadow:0 1px 0 #c08a1f}
+@media(orientation:portrait) and (max-width:600px){#start{padding-top:max(8vh,70px)}}
+</style>
+<script type="importmap">{"imports":{
+"three":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js",
+"three/addons/":"https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"}}</script>
+</head>
+<body>
+<div id="start">
+  <button id="home" aria-label="Volver al menú de juegos" onclick="parent===self?location.href='../index.html':parent.postMessage('menu','*')"><svg viewBox="0 0 24 24" width="28" height="28" fill="currentColor" aria-hidden="true"><path d="M11.200 3.300a1.200 1.200 0 0 1 1.600 0l8.300 7.300c.8.700.3 1.900-.7 1.900H19v6.800c0 .9-.6 1.500-1.500 1.500H14v-5.300h-4v5.300H6.500c-.9 0-1.500-.6-1.500-1.500v-6.800H3.600c-1 0-1.500-1.200-.7-1.900z"/></svg></button>
+  <h1>¡Al autobús!</h1>
+  <p id="msg" hidden></p>
+  <div id="panel">
+    <div class="row"><span id="l1">Palabras</span><div id="theme" role="group" aria-labelledby="l1"></div></div>
+    <div class="row"><span id="l2">Nivel</span><div id="level" role="group" aria-labelledby="l2"></div></div>
+    <div class="row"><span id="l3">Trampas</span><div id="traps" role="group" aria-labelledby="l3"></div></div>
+    <div class="row"><span id="l4">Cuántas</span><div id="amount" role="group" aria-labelledby="l4"></div></div>
+  </div>
+  <button id="go" aria-label="Jugar" disabled><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.200v15.600a1 1 0 0 0 1.500.860l12.600-7.800a1 1 0 0 0 0-1.720L8.500 3.340A1 1 0 0 0 7 4.200z"/></svg></button>
+</div>
+<button id="back" hidden aria-label="Volver a elegir"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span id="version"></span></button>
+<div id="cheer" hidden role="status"><b></b></div>
+<div id="note" hidden>Este aparato no tiene voz en inglés, así que el pedido sale dibujado.</div>
+<script>
+const fallo = t => { if (window.autobus) return; const m = document.getElementById('msg'); m.hidden = false; m.textContent = 'No se ha podido cargar el juego. Recarga la página o prueba con otro navegador. (' + String(t).slice(0, 90) + ')'; };
+addEventListener('error', e => e.target?.tagName !== 'LINK' && fallo(e.message || 'no se ha podido descargar una pieza'), true); addEventListener('unhandledrejection', e => fallo(e.reason?.message ?? e.reason));
+</script><script>{ const t = setInterval(() => { if (!document.getElementById('go').disabled || !document.getElementById('msg').hidden) { clearInterval(t); parent.postMessage('listo', '*'); } }, 60); }</script>
+<script type="module">
+// autobus/view.js
+import * as T from "three";
+import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
+import { mergeGeometries, mergeVertices } from "three/addons/utils/BufferGeometryUtils.js";
+
+// autobus/data.js
+var LEVELS = [
+  { speed: 4.2, gap: 9.5, kinds: 4, big: 0, orders: [[1], [2], [1], [2], [2]] },
+  { speed: 5.2, gap: 11.5, kinds: 5, big: 0.4, orders: [[2], [3], [2], [3], [3]] },
+  { speed: 6.2, gap: 13.2, kinds: 5, big: 0.4, orders: [[2], [1, 1], [2, 1], [3], [1, 2]] },
+  { speed: 7.2, gap: 14.8, kinds: 6, big: 0.45, orders: [{ off: [1], load: [2] }, [2, 1], { off: [1], load: [3, 1] }, [1, 2], { off: [2], load: [3, 2] }] },
+  { speed: 8.2, gap: 16.4, kinds: 6, big: 0.5, orders: [[4], { off: [2], load: [4, 2] }, [3, 1], { off: [3], load: [4, 3] }, [3, 2]] }
+];
+function levelFor(n) {
+  if (n <= LEVELS.length) return { n, ...LEVELS[n - 1] };
+  const k = n - LEVELS.length, sizes = [[2, 2], [3, 2], [2, 2, 1], [3, 3], [2, 2, 2], [4, 3], [3, 2, 2], [4, 4], [3, 3, 2]], at = Math.min(sizes.length - 3, k - 1), out = Math.min(4, 2 + Math.floor(k / 3));
+  const off = { off: [out], load: [out + 1 + k % 2, 3] };
+  const speed = 8.2 + 6.3 * (1 - 0.9 ** k), gap = speed * (1.4 + 0.6 * 0.93 ** k);
+  return { n, speed, gap, big: 0.5, orders: [sizes[at], off, sizes[at + 1], off, sizes[at + 2]], mix: Math.min(THEMES.length, k + 1), kinds: Math.min(20, 6 + k) };
+}
+function wordsFor(level, theme, rnd2 = Math.random) {
+  const shuffle = (a) => a.map((v) => [rnd2(), v]).sort((a2, b) => a2[0] - b[0]).map((a2) => a2[1]);
+  if (!level.mix) return Object.keys(THEMES[theme].words).slice(0, level.kinds);
+  const lists = [theme, ...shuffle(THEMES.map((_, i) => i).filter((i) => i !== theme))].slice(0, level.mix).map((i) => shuffle(Object.keys(THEMES[i].words)));
+  const out = [];
+  for (let i = 0; out.length < level.kinds && i < 12; i++) for (const l of lists) if (l[i] && out.length < level.kinds) out.push(l[i]);
+  return out;
+}
+var TRAPS = [{ name: "Charcos", trap: "puddle" }, { name: "Ovejas", trap: "sheep" }, { name: "Bombas", trap: "bomb" }];
+var AMOUNTS = [{ name: "Pocas", chance: 0.4 }, { name: "Muchas", chance: 0.75 }];
+var trapChance = (chance, n) => Math.min(0.92, chance * (0.75 + 0.12 * n));
+var BUS = { lane: 1.4, lateral: 6.4, heavy: 0.55, drag: 0.14, seats: 10 };
+var FRUIT = {
+  apple: { one: "an apple", many: "apples" },
+  orange: { one: "an orange", many: "oranges" },
+  banana: { one: "a banana", many: "bananas" },
+  pear: { one: "a pear", many: "pears" },
+  watermelon: { one: "a watermelon", many: "watermelons", max: 1 },
+  strawberry: { one: "a strawberry", many: "strawberries" },
+  lemon: { one: "a lemon", many: "lemons" },
+  pineapple: { one: "a pineapple", many: "pineapples", max: 2 },
+  cherry: { one: "a cherry", many: "cherries" },
+  kiwi: { one: "a kiwi", many: "kiwis" },
+  coconut: { one: "a coconut", many: "coconuts", max: 3 },
+  grapes: { one: "a bunch of grapes", many: "bunches of grapes", max: 3 }
+};
+var word = (one, many) => ({ one, many });
+var CLOTHES = {
+  hat: word("a hat", "hats"),
+  sock: word("a sock", "socks"),
+  tshirt: word("a T-shirt", "T-shirts"),
+  shoe: word("a shoe", "shoes"),
+  dress: word("a dress", "dresses"),
+  glove: word("a glove", "gloves"),
+  scarf: word("a scarf", "scarves"),
+  trousers: word("a pair of trousers", "pairs of trousers")
+};
+var FOOD = {
+  egg: word("an egg", "eggs"),
+  carrot: word("a carrot", "carrots"),
+  cake: word("a cake", "cakes"),
+  pizza: word("a pizza", "pizzas"),
+  icecream: word("an ice cream", "ice creams"),
+  biscuit: word("a biscuit", "biscuits"),
+  sandwich: word("a sandwich", "sandwiches"),
+  tomato: word("a tomato", "tomatoes")
+};
+var ANIMALS = {
+  cat: word("a cat", "cats"),
+  dog: word("a dog", "dogs"),
+  duck: word("a duck", "ducks"),
+  pig: word("a pig", "pigs"),
+  rabbit: word("a rabbit", "rabbits"),
+  lion: word("a lion", "lions"),
+  elephant: word("an elephant", "elephants"),
+  fish: word("a fish", "fish")
+};
+var SPACE = {
+  star: word("a star", "stars"),
+  rocket: word("a rocket", "rockets"),
+  planet: word("a planet", "planets"),
+  moon: word("a moon", "moons"),
+  alien: word("an alien", "aliens"),
+  astronaut: word("an astronaut", "astronauts"),
+  comet: word("a comet", "comets"),
+  satellite: word("a satellite", "satellites")
+};
+var THEMES = [{ name: "Fruta", words: FRUIT }, { name: "Ropa", words: CLOTHES }, { name: "Comida", words: FOOD }, { name: "Animales", words: ANIMALS }, { name: "Espacio", words: SPACE }];
+var ITEMS = Object.assign({}, ...THEMES.map((t) => t.words));
+var NUMBERS = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"];
+var cap = (s) => s[0].toUpperCase() + s.slice(1);
+var some = (kind, n) => n === 1 ? ITEMS[kind].one.replace(/^an? /, "one ") : `${NUMBERS[n]} ${ITEMS[kind].many}`;
+var pieces = (kind, n) => n === 1 ? ITEMS[kind].one : some(kind, n);
+var list = (items) => cap(items.map((o) => items.length > 1 ? pieces(o.kind, o.n) : some(o.kind, o.n)).join(", ").replace(/, ([^,]*)$/, " and $1"));
+var SAY = {
+  order: ({ items, off }) => off ? `${list(items)} ${items[0].n === 1 ? "gets" : "get"} off, please!` : `${list(items)}, please!`,
+  count: (kind, from, to, many) => many ? `${cap(pieces(kind, to))}!` : cap(NUMBERS.slice(from + 1, to + 1).join(", ")) + "!",
+  // si suben dos a la vez: One, two!
+  extra: (kind) => `Oh, ${ITEMS[kind].one}!`,
+  tooMany: (kind) => `Too many ${ITEMS[kind].many}!`,
+  puddle: () => "Splash! Oh no!",
+  sheep: () => "Baa! Careful!",
+  bomb: () => "Boom! Oh no!",
+  win: ({ items, off }, left) => off ? `Bye bye! ${left ? cap(some(items[0].kind, left)) : `No ${ITEMS[items[0].kind].many}`} left!` : `${list(items)}! Thank you!`,
+  level: (n) => `Well done! Level ${NUMBERS[n] ?? n}!`
+};
+var LANG = "en-GB";
+
+// autobus/game.js
+var trapX = (row, far2) => row.lane * BUS.lane - (row.trap === "sheep" ? row.dir * Math.max(-9, Math.min(14, far2)) * 0.17 : 0);
+function createGame(level, opts, rnd2 = Math.random) {
+  const { kinds, traps } = opts, pick = (a) => a[Math.floor(rnd2() * a.length)], shuffle = (a) => a.map((v) => [rnd2(), v]).sort((a2, b) => a2[0] - b[0]).map((a2) => a2[1]);
+  const g = { gap: level.gap, x: 0, v: 0, lane: 0, s: 0, speed: 0, rows: [], seats: Array(BUS.seats).fill(null), order: null, orders: [], index: 0, have: {}, extras: 0, phase: "idle", events: [] };
+  const emit = (type, data = {}) => g.events.push({ type, ...data }), chance = trapChance(opts.chance, level.n), hard = opts.chance > 0.5;
+  const ahead = Math.min(62, Math.max(44, level.gap * 3.6)), pace = level.speed / 4.2;
+  let ids = 0, next = 0, bag = [], hold = 0, rest = true;
+  const need = (kind) => g.order.items.find((o) => o.kind === kind)?.n ?? 0, has = (kind) => g.have[kind] ?? 0, missing = (kind) => need(kind) - has(kind);
+  const put = (row) => {
+    row.id = ++ids;
+    g.rows.push(row);
+    emit("row", { row });
+  };
+  function addRow() {
+    const { items, off } = g.order, side = rnd2() < 0.5 ? -1 : 1, others = shuffle(kinds.filter((k) => !need(k)));
+    if (!bag.length) {
+      for (const { kind, n } of items) {
+        bag.push({ kind, n: 1 });
+        if (off) bag.push({ kind, n: 1 });
+        else if (n > 1) bag.push({ kind, n: n > 2 && rnd2() < 0.5 ? 3 : 2 });
+      }
+      for (let i = bag.length >> 1; i--; ) bag.push(null);
+      bag = shuffle(bag);
+    }
+    const good = bag.pop(), size = () => level.n > 1 ? 1 + Math.floor(rnd2() * 2) : 1;
+    if (off) {
+      const aboard2 = shuffle(g.order.load.map((o) => o.kind).filter((k) => !need(k)));
+      put({ stop: true, side, kind: good ? good.kind : aboard2[0] ?? others[0], n: 1, d: next });
+      if (good || rnd2() < 0.6) put({ stop: true, side: -side, kind: good && aboard2[0] && rnd2() < 0.6 ? aboard2[0] : others[1], n: 1, d: next });
+    } else {
+      const a = good ?? (rnd2() < level.big ? { kind: pick(items).kind, n: 3 } : { kind: others[0], n: size() });
+      put({ side, ...a, d: next });
+      if (need(a.kind) || rnd2() < 0.6) put({ side: -side, kind: others[1], n: size(), d: next });
+    }
+    if (traps.length && !rest && rnd2() < chance) {
+      const lanes = shuffle([-1, 0, 1]), trap = pick(traps), d = next + level.gap / 2, still = traps.filter((t) => t !== "sheep");
+      put({ trap, lane: lanes[0], dir: rnd2() < 0.5 ? -1 : 1, d });
+      if (trap !== "sheep" && level.n >= (hard ? 3 : 6) && rnd2() < 0.4) put({ trap: pick(still), lane: lanes[1], dir: 1, d });
+      rest = !hard && level.n < 6;
+    } else rest = false;
+    next += level.gap;
+  }
+  const aboard = () => g.seats.filter(Boolean).sort((a, b) => a.id - b.id);
+  function count() {
+    if (!g.order.off) {
+      g.have = {};
+      for (const p of aboard()) {
+        p.extra = missing(p.kind) <= 0;
+        if (!p.extra) g.have[p.kind] = has(p.kind) + 1;
+      }
+    }
+    g.extras = aboard().filter((p) => p.extra).length;
+  }
+  const remove = (p) => {
+    g.seats[p.seat] = null;
+    count();
+  };
+  function sit(kind, more) {
+    let seat = g.seats.indexOf(null);
+    if (seat < 0) {
+      const out = g.seats.find((p) => p.extra);
+      if (g.order.off || missing(kind) <= 0 || !out) return null;
+      seat = out.seat;
+      g.seats[seat] = null;
+      emit("out", { riders: [out] });
+    }
+    const rider = { id: ++ids, kind, seat, ...more };
+    g.seats[seat] = rider;
+    count();
+    return rider;
+  }
+  function pass(row) {
+    row.done = true;
+    const was = has(row.kind), before = g.extras, riders2 = [];
+    if (row.stop && missing(row.kind) > 0) {
+      const p = aboard().reverse().find((p2) => p2.kind === row.kind);
+      remove(p);
+      g.have[row.kind] = was + 1;
+      emit("out", { riders: [p], was, kind: row.kind, have: was + 1 });
+      return;
+    }
+    for (let i = 0; i < row.n; i++) {
+      const r = sit(row.kind, { from: i, extra: row.stop });
+      if (r) riders2.push(r);
+    }
+    if (riders2.length) emit("board", { row, riders: riders2, was, have: has(row.kind) });
+    if (g.extras > before) emit("extra", { kind: row.kind, tooMany: need(row.kind) > 0 });
+  }
+  function load() {
+    const riders2 = g.order.load.flatMap(({ kind, n }) => Array.from({ length: n }, () => sit(kind, { extra: false })));
+    emit("load", { riders: riders2 });
+  }
+  function trapped(row) {
+    row.done = true;
+    hold = 0;
+    const all = aboard(), { off } = g.order;
+    let out = [];
+    if (row.trap === "puddle") {
+      const p = off ? all.filter((p2) => p2.extra).pop() : all.pop();
+      if (p) {
+        remove(p);
+        out = [p];
+      }
+      g.speed *= 0.5;
+    }
+    if (row.trap === "sheep") g.speed = 0;
+    if (row.trap === "bomb") {
+      g.seats.fill(null);
+      g.have = {};
+      count();
+      out = all;
+      g.speed = 0;
+    }
+    emit("trap", { row, riders: out });
+    if (row.trap === "bomb" && off) load();
+  }
+  function nextOrder() {
+    g.order = g.orders[g.index];
+    g.seats.fill(null);
+    g.have = {};
+    g.extras = 0;
+    bag = [];
+    hold = 0;
+    rest = false;
+    g.phase = "play";
+    for (const row of g.rows) if (!row.done) emit("gone", { row });
+    g.rows = [];
+    next = g.s + Math.max(18, level.gap * 1.6);
+    emit("order");
+    if (g.order.off) load();
+    while (next < g.s + ahead) addRow();
+  }
+  g.start = (from = 0) => {
+    let before;
+    g.orders = level.orders.map((o) => {
+      const sizes = o.off ? o.load : o, now = [];
+      for (const n of sizes) now.push({ n, kind: pick(kinds.filter((k) => n <= (ITEMS[k].max ?? 9) && k !== before && !now.some((q) => q.kind === k))) });
+      before = now[0].kind;
+      return o.off ? { off: true, load: now, items: o.off.map((n, i) => ({ n, kind: now[i].kind })) } : { items: now };
+    });
+    g.index = from;
+    g.x = g.v = g.lane = g.speed = 0;
+    nextOrder();
+  };
+  g.next = () => {
+    if (g.phase !== "won") return;
+    if (++g.index < g.orders.length) nextOrder();
+    else {
+      g.phase = "end";
+      emit("end");
+    }
+  };
+  g.step = (dt) => {
+    const go = g.phase === "play" ? level.speed / (1 + g.extras * BUS.drag) : 0;
+    g.speed += Math.max(-7 * pace * dt, Math.min(3.5 * pace * dt, go - g.speed));
+    g.s += g.speed * dt;
+    const top = BUS.lateral * Math.sqrt(pace) / (1 + g.extras * BUS.heavy), goal = g.lane * BUS.lane - g.x, want = Math.max(-top, Math.min(top, goal * 7));
+    g.v += Math.max(-40 * dt, Math.min(40 * dt, want - g.v));
+    g.x += g.v * dt;
+    if (g.phase !== "play") return;
+    for (const row of g.rows) {
+      if (row.done) continue;
+      const far2 = row.d - g.s;
+      if (row.trap) {
+        if (Math.abs(far2) < 1 && Math.abs(g.x - trapX(row, far2)) < (row.trap === "sheep" ? 0.85 : 0.72)) trapped(row);
+      } else if (far2 < 0.9 && far2 > -1.5 && Math.abs(g.x - row.side * BUS.lane) < 0.5) pass(row);
+    }
+    for (const row of g.rows) if (row.d - g.s < -8) emit("gone", { row });
+    g.rows = g.rows.filter((r) => r.d - g.s >= -8);
+    while (next < g.s + ahead) addRow();
+    if (g.order.items.every((o) => missing(o.kind) <= 0)) {
+      if ((hold += dt) > 0.9) {
+        g.phase = "won";
+        emit("win", { left: g.order.off ? aboard().filter((p) => p.kind === g.order.items[0].kind).length : 0 });
+      }
+    } else hold = 0;
+  };
+  return g;
+}
+
+// autobus/models.js
+var TAU = Math.PI * 2;
+var ring = (n, f) => {
+  for (let i = 0; i < n; i++) f(Math.cos(i / n * TAU), Math.sin(i / n * TAU), i);
+};
+var both = (f) => {
+  f(-1);
+  f(1);
+};
+var recipes = ({ E: E2, B: B2, C: C2, L: L2 }) => {
+  const beast = (c) => {
+    E2(c, [0, -0.24, 0], [0.22, 0.19, 0.18]);
+    E2(c, [0, 0.08, 0.04], [0.28, 0.25, 0.24]);
+    both((s) => {
+      E2("eye", [0.11 * s, 0.13, 0.26], [0.037, 0.047, 0.025]);
+      E2(c, [0.12 * s, -0.38, 0.08], [0.09, 0.07, 0.12]);
+    });
+  };
+  return {
+    /* fruta */
+    apple: () => {
+      E2("red", [0, 0, 0], [0.36, 0.33, 0.36]);
+      L2("brown", [[0, 0.28, 0], [0.04, 0.48, 0]], [0.035, 0.03]);
+      E2("green", [0.16, 0.46, 0], [0.15, 0.06, 0.09], [0, 0, 0.4]);
+    },
+    orange: () => {
+      E2("orange", [0, 0, 0], 0.33);
+      E2("dgreen", [0, 0.32, 0], [0.09, 0.03, 0.09]);
+    },
+    banana: () => {
+      const p = [], r = [];
+      for (let i = 0; i <= 10; i++) {
+        const a = -2.75 + i * 0.236;
+        p.push([Math.cos(a) * 0.55, Math.sin(a) * 0.5 + 0.35, 0]);
+        r.push(0.05 + 0.13 * Math.pow(Math.sin(Math.PI * i / 10), 0.6));
+      }
+      L2("yellow", p, r);
+      E2("brown", p[0], 0.06);
+      E2("brown", p[10], 0.06);
+    },
+    pear: () => {
+      E2("lime", [0, -0.05, 0], [0.34, 0.33, 0.34]);
+      E2("lime", [0, 0.24, 0], [0.2, 0.25, 0.2]);
+      L2("brown", [[0, 0.44, 0], [0.05, 0.62, 0]], [0.035, 0.03]);
+    },
+    watermelon: () => {
+      E2("dgreen", [0, 0, 0], [0.58, 0.42, 0.43]);
+      for (const a of [-0.34, 0, 0.34]) E2("green", [a, 0.015, 0.02], [0.055, 0.415 - Math.abs(a) * 0.3, 0.43 - Math.abs(a) * 0.27]);
+    },
+    strawberry: () => {
+      E2("red", [0, 0.06, 0], [0.3, 0.24, 0.28]);
+      E2("red", [0, -0.12, 0], [0.2, 0.24, 0.19]);
+      for (let i = 0; i < 5; i++) {
+        const a = i * 1.257;
+        E2("dgreen", [Math.cos(a) * 0.13, 0.28, Math.sin(a) * 0.13], [0.13, 0.035, 0.06], [0, -a, 0]);
+      }
+      for (const [x, y] of [[-0.13, 0.1], [0.12, 0.12], [0, -0.02], [-0.1, -0.13], [0.11, -0.1], [0, -0.24]]) for (const z of [-1, 1]) E2("lemon", [x, y, z * (y < -0.05 ? 0.2 : 0.265)], [0.022, 0.032, 0.02]);
+    },
+    lemon: () => {
+      E2("lemon", [0, 0, 0], [0.33, 0.25, 0.25]);
+      E2("lemon", [0.31, 0, 0], [0.1, 0.08, 0.08]);
+      E2("lemon", [-0.3, 0, 0], [0.09, 0.09, 0.09]);
+      E2("dgreen", [-0.36, 0.05, 0], [0.1, 0.03, 0.06], [0, 0, 0.6]);
+    },
+    pineapple: () => {
+      E2("beak", [0, -0.08, 0], [0.33, 0.42, 0.33]);
+      for (let j = 0; j < 4; j++) for (let i = 0; i < 7; i++) {
+        const a = (i + j % 2 / 2) * 0.898, y = -0.3 + j * 0.15, q = 0.33 * Math.sqrt(1 - ((y + 0.08) / 0.43) ** 2);
+        E2("yellow", [Math.cos(a) * q, y, Math.sin(a) * q], 0.055);
+      }
+      for (let i = 0; i < 6; i++) {
+        const a = i * 1.047;
+        L2("dgreen", [[0, 0.28, 0], [Math.cos(a) * 0.1, 0.5, Math.sin(a) * 0.1], [Math.cos(a) * 0.25, 0.66, Math.sin(a) * 0.25]], [0.06, 0.055, 0.015]);
+      }
+      L2("green", [[0, 0.3, 0], [0.02, 0.76, 0]], [0.06, 0.02]);
+    },
+    cherry: () => {
+      E2("cherry", [-0.19, -0.1, 0], 0.2);
+      E2("cherry", [0.2, -0.13, 0.02], 0.2);
+      L2("dgreen", [[-0.18, 0.08, 0], [-0.1, 0.3, 0], [0.05, 0.46, 0]], [0.025, 0.025, 0.03]);
+      L2("dgreen", [[0.2, 0.05, 0], [0.16, 0.28, 0], [0.05, 0.46, 0]], [0.025, 0.025, 0.03]);
+      E2("green", [0.18, 0.47, 0], [0.14, 0.04, 0.08], [0, 0, 0.25]);
+    },
+    kiwi: () => {
+      E2("kiwi", [0, 0, 0], [0.32, 0.28, 0.24]);
+      for (const z of [-1, 1]) {
+        E2("pulp", [0, 0, 0.17 * z], [0.25, 0.215, 0.09]);
+        E2("white", [0, 0, 0.235 * z], [0.085, 0.07, 0.035]);
+        for (let i = 0; i < 8; i++) {
+          const a = i * 0.785;
+          E2("eye", [Math.cos(a) * 0.135, Math.sin(a) * 0.115, 0.238 * z], [0.02, 0.02, 0.015]);
+        }
+      }
+    },
+    coconut: () => {
+      E2("coco", [0, 0, 0], [0.37, 0.35, 0.36]);
+      for (const [x, y] of [[-0.09, 0.08], [0.09, 0.08], [0, -0.07]]) E2("eye", [x, y, 0.335], [0.045, 0.045, 0.03]);
+      for (let i = 0; i < 6; i++) {
+        const a = i * 1.047 + 0.4;
+        L2("wood", [[Math.cos(a) * 0.12, 0.335, Math.sin(a) * 0.12], [Math.cos(a) * 0.3, 0.22, Math.sin(a) * 0.3]], [0.02, 0.012]);
+      }
+    },
+    grapes: () => {
+      for (const [y, n, q] of [[0.17, 5, 0.19], [-0.02, 5, 0.17], [-0.2, 3, 0.1], [-0.36, 1, 0]]) for (let i = 0; i < n; i++) {
+        const a = i / n * 6.283 + y * 5;
+        E2("grape", [Math.cos(a) * q, y, Math.sin(a) * q], 0.14);
+      }
+      L2("brown", [[0, 0.24, 0], [0.03, 0.46, 0]], [0.035, 0.03]);
+      E2("green", [0.15, 0.38, 0.02], [0.15, 0.05, 0.1], [0, 0, 0.3]);
+    },
+    bomb: () => {
+      E2("black", [0, -0.03, 0], 0.37);
+      C2("ash", [0, 0.34, 0], 0.12, 0.14, 0.12);
+      L2("wood", [[0, 0.38, 0], [0.05, 0.52, 0], [0.17, 0.58, 0]], [0.035, 0.035, 0.03]);
+      E2("orange", [0.2, 0.6, 0], 0.085);
+      E2("lemon", [0.2, 0.6, 0.05], 0.05);
+      E2("white", [-0.14, 0.12, 0.29], [0.07, 0.09, 0.03], [0, 0, 0.5]);
+    },
+    /* comodines */
+    big: () => {
+      C2("yellow", [0, 0, 0], 0.4, 0.4, 0.16, [Math.PI / 2, 0, 0]);
+      C2("beak", [0, 0, 0.06], 0.32, 0.32, 0.08, [Math.PI / 2, 0, 0]);
+      L2("white", [[-0.2, 0.09, 0.13], [-0.04, -0.12, 0.13]], [0.035, 0.035]);
+      L2("white", [[-0.04, 0.09, 0.13], [-0.2, -0.12, 0.13]], [0.035, 0.035]);
+      L2("white", [[0.04, 0.1, 0.13], [0.13, 0.16, 0.13], [0.2, 0.08, 0.13], [0.04, -0.12, 0.13]], [0.035, 0.035]);
+      L2("white", [[0.04, -0.12, 0.13], [0.21, -0.12, 0.13]], [0.035, 0.035]);
+    },
+    fast: () => {
+      C2("sky", [0, 0, 0], 0.4, 0.4, 0.16, [Math.PI / 2, 0, 0]);
+      C2("#4d74b8", [0, 0, 0.06], 0.32, 0.32, 0.08, [Math.PI / 2, 0, 0]);
+      L2("yellow", [[0.08, 0.24, 0.13], [-0.1, 0, 0.13]], [0.03, 0.06]);
+      L2("yellow", [[-0.1, 0.01, 0.13], [0.1, 0.02, 0.13]], [0.05, 0.05]);
+      L2("yellow", [[0.1, 0.02, 0.13], [-0.07, -0.24, 0.13]], [0.06, 0.02]);
+    },
+    /* ropa */
+    hat: () => {
+      C2("purple", [0, -0.22, 0], 0.42, 0.42, 0.08);
+      C2("purple", [0, 0.04, 0], 0.27, 0.24, 0.5);
+      C2("yellow", [0, -0.11, 0], 0.27, 0.27, 0.12);
+    },
+    sock: () => {
+      L2("red", [[0.1, 0.36, 0], [0.1, 0.02, 0], [0.02, -0.2, 0.02], [-0.26, -0.27, 0.04]], [0.15, 0.15, 0.17, 0.13]);
+      E2("white", [0.1, 0.36, 0], [0.18, 0.08, 0.18]);
+      E2("white", [-0.27, -0.27, 0.04], [0.13, 0.14, 0.14]);
+      C2("white", [0.1, 0.15, 0], 0.165, 0.165, 0.07);
+      E2("white", [0.12, -0.25, 0.02], [0.13, 0.12, 0.14]);
+    },
+    tshirt: () => {
+      B2("sky", [0, -0.08, 0], [0.24, 0.29, 0.11]);
+      both((s) => B2("sky", [0.31 * s, 0.12, 0], [0.15, 0.1, 0.1], [0, 0, -0.6 * s]));
+      E2("white", [0, 0.2, 0.05], [0.12, 0.06, 0.09]);
+      E2("red", [0, -0.06, 0.11], [0.11, 0.11, 0.03]);
+    },
+    shoe: () => {
+      B2("white", [0, -0.22, 0], [0.4, 0.06, 0.18]);
+      L2("red", [[-0.22, 0.13, 0], [-0.21, -0.02, 0], [0.02, -0.08, 0], [0.25, -0.13, 0]], [0.16, 0.18, 0.17, 0.13]);
+      E2("eye", [-0.22, 0.27, 0], [0.12, 0.035, 0.11]);
+      E2("white", [0.33, -0.13, 0], [0.09, 0.09, 0.13]);
+      for (const x of [-0.06, 0.03, 0.12]) L2("white", [[x - 0.02, 0 - (x + 0.06) * 0.4, 0.13], [x + 0.03, 0.1 - (x + 0.06) * 0.4, 0.03]], [0.022, 0.022]);
+      E2("yellow", [-0.2, -0.03, 0.17], [0.06, 0.06, 0.02]);
+    },
+    dress: () => {
+      C2("pink", [0, -0.16, 0], 0.15, 0.4, 0.46);
+      B2("pink", [0, 0.19, 0], [0.16, 0.15, 0.11]);
+      both((s) => E2("pink", [0.2 * s, 0.27, 0], [0.1, 0.09, 0.09]));
+      C2("red", [0, 0.06, 0], 0.18, 0.18, 0.07);
+      for (const [x, y] of [[-0.13, -0.12], [0.1, -0.16], [-0.02, -0.27], [0.22, -0.31], [-0.24, -0.3]]) E2("white", [x, y, 0.17 - y * 0.42], [0.035, 0.035, 0.02]);
+    },
+    glove: () => {
+      E2("orange", [0, -0.05, 0], [0.2, 0.22, 0.11]);
+      [-0.14, -0.05, 0.05, 0.14].forEach((x, i) => L2("orange", [[x, 0.06, 0], [x * 1.25, [0.31, 0.39, 0.39, 0.32][i], 0]], [0.062, 0.055]));
+      L2("orange", [[-0.14, -0.1, 0], [-0.31, 0.07, 0.02]], [0.075, 0.06]);
+      C2("white", [0, -0.28, 0], 0.17, 0.18, 0.14);
+    },
+    scarf: () => {
+      const p = [];
+      for (let i = 0; i <= 10; i++) p.push([Math.cos(i / 10 * TAU + 1.6) * 0.28, 0.17 + Math.sin(i / 10 * TAU + 1.6) * 0.13, Math.sin(i / 10 * TAU + 1.6) * -0.12]);
+      L2("red", p, [0.1, 0.1]);
+      L2("red", [[0.08, 0.06, 0.14], [0.15, -0.36, 0.14]], [0.1, 0.11]);
+      L2("red", [[-0.02, 0.06, 0.12], [-0.12, -0.24, 0.12]], [0.1, 0.1]);
+      for (const [x, y] of [[0.1, -0.08], [0.135, -0.25], [-0.075, -0.1]]) E2("yellow", [x, y, 0.15], [0.108, 0.035, 0.106]);
+      for (const x of [0.08, 0.15, 0.22]) L2("yellow", [[x, -0.38, 0.14], [x, -0.47, 0.14]], [0.022, 0.018]);
+    },
+    trousers: () => {
+      const c = "#4d74b8";
+      B2(c, [0, 0.27, 0], [0.25, 0.11, 0.14]);
+      both((s) => {
+        L2(c, [[0.12 * s, 0.22, 0], [0.17 * s, -0.33, 0]], [0.14, 0.13]);
+        C2("#d7e2f2", [0.17 * s, -0.36, 0], 0.14, 0.14, 0.09);
+      });
+      B2("wood", [0, 0.34, 0], [0.255, 0.035, 0.145]);
+      E2("yellow", [0, 0.34, 0.15], [0.045, 0.04, 0.02]);
+    },
+    /* comida */
+    egg: () => {
+      E2("white", [0, 0, 0], [0.36, 0.3, 0.08]);
+      E2("white", [-0.17, -0.13, 0], [0.2, 0.17, 0.07]);
+      E2("white", [0.2, 0.12, 0], [0.19, 0.17, 0.07]);
+      E2("yellow", [0.02, 0.02, 0.07], [0.155, 0.155, 0.1]);
+      E2("white", [-0.03, 0.08, 0.155], [0.035, 0.03, 0.015]);
+    },
+    carrot: () => {
+      L2("orange", [[0, 0.16, 0], [0, -0.1, 0], [0.02, -0.44, 0]], [0.17, 0.13, 0.025]);
+      for (const [x, y] of [[-0.05, 0.04], [0.05, -0.1], [-0.02, -0.22]]) L2("#cf6f24", [[x - 0.05, y, 0.11 + y * 0.2], [x + 0.05, y + 0.01, 0.11 + y * 0.2]], [0.014, 0.014]);
+      for (const x of [-0.16, 0, 0.16]) L2("green", [[0, 0.26, 0], [x, 0.5 - Math.abs(x) * 0.5, 0]], [0.05, 0.04]);
+    },
+    cake: () => {
+      C2("brown", [0, -0.2, 0], 0.37, 0.37, 0.26);
+      C2("pink", [0, 0, 0], 0.375, 0.38, 0.16);
+      ring(9, (x, z) => E2("pink", [x * 0.35, -0.09, z * 0.35], [0.07, 0.1, 0.07]));
+      L2("sky", [[0, 0.05, 0], [0, 0.3, 0]], [0.035, 0.035]);
+      E2("orange", [0, 0.39, 0], [0.05, 0.075, 0.05]);
+      ring(6, (x, z) => E2("red", [x * 0.25, 0.1, z * 0.25], 0.055));
+    },
+    pizza: () => {
+      E2("wood", [0, 0, 0], [0.4, 0.4, 0.08]);
+      E2("yellow", [0, 0, 0.035], [0.33, 0.33, 0.075]);
+      for (const [x, y] of [[-0.13, 0.13], [0.14, 0.1], [0, -0.05], [-0.16, -0.12], [0.12, -0.17]]) E2("red", [x, y, 0.1], [0.07, 0.07, 0.022]);
+      for (const [x, y] of [[0, 0.2], [-0.04, -0.21], [0.23, -0.03], [-0.24, 0.02]]) E2("dgreen", [x, y, 0.09], [0.035, 0.025, 0.02]);
+    },
+    icecream: () => {
+      L2("wood", [[0, -0.02, 0], [0, -0.46, 0]], [0.19, 0.02]);
+      E2("pink", [0, 0.1, 0], [0.23, 0.2, 0.22]);
+      E2("white", [0, 0.32, 0], [0.17, 0.15, 0.16]);
+      ring(7, (x, z) => E2("pink", [x * 0.18, -0.01, z * 0.18], 0.065));
+      E2("red", [0, 0.49, 0], 0.065);
+    },
+    biscuit: () => {
+      E2("#c98f55", [0, 0, 0], [0.36, 0.36, 0.11]);
+      for (const [x, y] of [[-0.15, 0.14], [0.08, 0.2], [0.2, 0.03], [-0.02, 0], [-0.2, -0.08], [0.02, -0.2], [0.18, -0.16]]) E2("#4b2e20", [x, y, 0.1 - Math.hypot(x, y) * 0.1], [0.05, 0.045, 0.03]);
+    },
+    sandwich: () => {
+      B2("#f0d2a0", [0, 0.17, 0], [0.35, 0.08, 0.27]);
+      B2("#f0d2a0", [0, -0.18, 0], [0.35, 0.08, 0.27]);
+      B2("yellow", [0, -0.07, 0], [0.36, 0.025, 0.28]);
+      B2("pink", [0, -0.01, 0], [0.345, 0.035, 0.27]);
+      E2("red", [-0.16, 0.045, 0.16], [0.13, 0.03, 0.12]);
+      E2("red", [0.16, 0.045, 0.16], [0.13, 0.03, 0.12]);
+      for (let i = 0; i < 6; i++) E2("green", [-0.32 + i * 0.128, 0.085, 0.24], [0.085, 0.035, 0.07]);
+    },
+    tomato: () => {
+      E2("red", [0, -0.03, 0], [0.36, 0.29, 0.35]);
+      ring(5, (x, z) => L2("dgreen", [[0, 0.27, 0], [x * 0.2, 0.24, z * 0.2]], [0.045, 0.015]));
+      L2("dgreen", [[0, 0.27, 0], [0.02, 0.4, 0]], [0.04, 0.035]);
+    },
+    /* animales */
+    cat: () => {
+      beast("orange");
+      both((s) => {
+        L2("orange", [[0.16 * s, 0.24, 0.03], [0.21 * s, 0.42, 0.03]], [0.1, 0.025]);
+        E2("white", [0.05 * s, 0.01, 0.27], [0.07, 0.055, 0.05]);
+        for (const y of [0.03, -0.02]) L2("white", [[0.12 * s, y, 0.27], [0.34 * s, y * 2, 0.22]], [0.012, 8e-3]);
+      });
+      E2("pink", [0, 0.055, 0.305], [0.035, 0.025, 0.02]);
+      L2("orange", [[0.16, -0.3, -0.1], [0.36, -0.2, -0.1], [0.36, 0.02, -0.1]], [0.055, 0.05, 0.045]);
+      for (const x of [-0.07, 0, 0.07]) E2("#c9692a", [x, 0.29, 0.14], [0.02, 0.06, 0.06]);
+    },
+    dog: () => {
+      const c = "#c1884f";
+      beast(c);
+      both((s) => E2("brown", [0.28 * s, 0.07, 0.04], [0.08, 0.2, 0.1], [0, 0, 0.2 * s]));
+      E2("white", [0, -0.01, 0.25], [0.14, 0.1, 0.09]);
+      E2("eye", [0, 0.04, 0.335], [0.05, 0.037, 0.03]);
+      L2("red", [[0, -0.07, 0.31], [0, -0.14, 0.32]], [0.035, 0.035]);
+      E2("white", [0, -0.24, 0.12], [0.13, 0.13, 0.09]);
+    },
+    duck: () => {
+      E2("yellow", [0, -0.2, 0], [0.29, 0.21, 0.24]);
+      E2("yellow", [0, 0.14, 0.04], [0.23, 0.22, 0.21]);
+      both((s) => {
+        E2("yellow", [0.27 * s, -0.17, 0.02], [0.08, 0.15, 0.15], [0, 0, 0.35 * s]);
+        E2("eye", [0.1 * s, 0.2, 0.225], [0.035, 0.045, 0.025]);
+        E2("beak", [0.12 * s, -0.4, 0.12], [0.1, 0.04, 0.13]);
+      });
+      E2("beak", [0, 0.09, 0.28], [0.13, 0.05, 0.11]);
+      L2("yellow", [[0, 0.33, 0], [0.06, 0.43, 0]], [0.05, 0.02]);
+    },
+    pig: () => {
+      beast("pink");
+      E2("#e07f86", [0, 0.03, 0.3], [0.12, 0.085, 0.055]);
+      both((s) => {
+        E2("brown", [0.045 * s, 0.03, 0.35], [0.02, 0.03, 0.015]);
+        L2("pink", [[0.15 * s, 0.25, 0.05], [0.25 * s, 0.36, 0.1]], [0.08, 0.03]);
+      });
+    },
+    rabbit: () => {
+      const c = "#e6ddd2";
+      beast(c);
+      both((s) => {
+        L2(c, [[0.09 * s, 0.25, 0], [0.13 * s, 0.52, 0]], [0.075, 0.06]);
+        L2("pink", [[0.095 * s, 0.3, 0.055], [0.125 * s, 0.48, 0.05]], [0.035, 0.03]);
+        E2("white", [0.05 * s, 0, 0.27], [0.065, 0.05, 0.04]);
+      });
+      E2("pink", [0, 0.05, 0.295], [0.035, 0.025, 0.02]);
+      B2("white", [0, -0.06, 0.28], [0.035, 0.04, 0.012]);
+    },
+    lion: () => {
+      ring(11, (x, y) => E2("#a8582a", [x * 0.27, 0.08 + y * 0.26, 0], [0.12, 0.12, 0.1]));
+      beast("yellow");
+      both((s) => E2("white", [0.055 * s, 0, 0.26], [0.075, 0.06, 0.05]));
+      E2("brown", [0, 0.06, 0.3], [0.045, 0.03, 0.025]);
+      L2("yellow", [[0.17, -0.32, -0.1], [0.36, -0.26, -0.1]], [0.04, 0.035]);
+      E2("#a8582a", [0.4, -0.23, -0.1], 0.07);
+    },
+    elephant: () => {
+      const c = "#9db0c4";
+      both((s) => {
+        E2(c, [0.33 * s, 0.12, -0.03], [0.17, 0.22, 0.06]);
+        E2("pink", [0.34 * s, 0.11, 0.015], [0.11, 0.155, 0.035]);
+      });
+      beast(c);
+      L2(c, [[0, 0.05, 0.24], [0, -0.13, 0.36], [0.08, -0.27, 0.4]], [0.085, 0.065, 0.05]);
+      both((s) => L2("white", [[0.1 * s, -0.05, 0.25], [0.13 * s, -0.15, 0.32]], [0.028, 0.012]));
+    },
+    fish: () => {
+      E2("sky", [0.05, 0, 0], [0.32, 0.22, 0.13]);
+      L2("sky", [[-0.2, 0, 0], [-0.42, 0.18, 0]], [0.08, 0.05]);
+      L2("sky", [[-0.2, 0, 0], [-0.42, -0.18, 0]], [0.08, 0.05]);
+      for (const x of [-0.06, 0.08]) E2("orange", [x, 0, 0], [0.035, 0.215, 0.132]);
+      E2("orange", [0.02, 0.23, 0], [0.15, 0.07, 0.035]);
+      E2("orange", [0.02, -0.06, 0.13], [0.08, 0.05, 0.025], [0, 0, 0.5]);
+      E2("white", [0.22, 0.06, 0.09], [0.055, 0.06, 0.035]);
+      E2("eye", [0.235, 0.06, 0.12], [0.028, 0.033, 0.015]);
+      L2("red", [[0.35, -0.05, 0.04], [0.31, -0.07, 0.07]], [0.02, 0.02]);
+    },
+    /* espacio */
+    star: () => {
+      E2("yellow", [0, 0, 0], [0.2, 0.2, 0.13]);
+      for (let i = 0; i < 5; i++) {
+        const a = i / 5 * TAU + TAU / 4;
+        L2("yellow", [[0, 0, 0], [Math.cos(a) * 0.41, Math.sin(a) * 0.41, 0]], [0.17, 0.035]);
+      }
+      both((s) => E2("eye", [0.07 * s, 0.04, 0.165], [0.027, 0.04, 0.02]));
+      L2("eye", [[-0.05, -0.05, 0.165], [0, -0.075, 0.17], [0.05, -0.05, 0.165]], [0.012, 0.012, 0.012]);
+    },
+    rocket: () => {
+      L2("white", [[0, -0.24, 0], [0, 0.04, 0], [0, 0.3, 0]], [0.16, 0.19, 0.13]);
+      L2("red", [[0, 0.27, 0], [0, 0.49, 0]], [0.14, 0.02]);
+      E2("#4d74b8", [0, 0.07, 0.165], [0.085, 0.085, 0.04]);
+      E2("sky", [0, 0.07, 0.19], [0.06, 0.06, 0.03]);
+      both((s) => L2("red", [[0.13 * s, -0.13, 0], [0.29 * s, -0.34, 0]], [0.08, 0.05]));
+      L2("orange", [[0, -0.32, 0], [0, -0.52, 0]], [0.11, 0.02]);
+      L2("yellow", [[0, -0.32, 0.05], [0, -0.44, 0.05]], [0.07, 0.02]);
+    },
+    planet: () => {
+      E2("purple", [0, 0, 0], 0.27);
+      const p = [];
+      for (let i = 0; i <= 14; i++) {
+        const a = i / 14 * TAU;
+        p.push([Math.cos(a) * 0.43, Math.sin(a) * -0.11 + Math.cos(a) * 0.1, Math.sin(a) * 0.4]);
+      }
+      L2("yellow", p, [0.042, 0.042]);
+      E2("#a98acb", [-0.09, 0.13, 0.2], [0.09, 0.05, 0.05]);
+      E2("#a98acb", [0.12, 0.16, 0.15], [0.05, 0.035, 0.05]);
+    },
+    moon: () => {
+      const p = [];
+      for (let i = 0; i <= 8; i++) {
+        const a = 1.15 + i / 8 * 3.98;
+        p.push([0.14 + Math.cos(a) * 0.3, Math.sin(a) * 0.34, 0]);
+      }
+      L2("#f4e7ae", p, [0.02, 0.1, 0.155, 0.17, 0.155, 0.1, 0.02]);
+      for (const [x, y] of [[-0.17, 0.1], [-0.13, -0.12], [-0.2, -0.03]]) E2("#d9c98b", [x, y, 0.15], [0.035, 0.035, 0.02]);
+    },
+    alien: () => {
+      E2("lime", [0, -0.29, 0], [0.16, 0.16, 0.13]);
+      E2("lime", [0, 0.08, 0], [0.29, 0.27, 0.22]);
+      both((s) => {
+        E2("eye", [0.12 * s, 0.09, 0.18], [0.075, 0.11, 0.05], [0, 0, 0.35 * s]);
+        E2("white", [0.1 * s, 0.14, 0.225], [0.022, 0.027, 0.012]);
+        L2("lime", [[0.1 * s, 0.3, 0], [0.17 * s, 0.44, 0]], [0.03, 0.025]);
+        E2("red", [0.18 * s, 0.48, 0], 0.055);
+        L2("lime", [[0.12 * s, -0.25, 0.02], [0.3 * s, -0.17, 0.06]], [0.05, 0.045]);
+        E2("lime", [0.09 * s, -0.43, 0.05], [0.08, 0.05, 0.1]);
+      });
+      L2("dgreen", [[-0.05, -0.08, 0.205], [0, -0.1, 0.21], [0.05, -0.08, 0.205]], [0.014, 0.014, 0.014]);
+    },
+    astronaut: () => {
+      B2("white", [0, -0.24, 0], [0.19, 0.17, 0.13]);
+      E2("white", [0, 0.13, 0], [0.29, 0.28, 0.26]);
+      E2("#27406b", [0, 0.13, 0.11], [0.21, 0.18, 0.17]);
+      E2("sky", [-0.08, 0.2, 0.265], [0.05, 0.03, 0.015], [0, 0, 0.5]);
+      both((s) => {
+        L2("white", [[0.17 * s, -0.16, 0], [0.33 * s, -0.24, 0.06]], [0.08, 0.07]);
+        E2("red", [0.35 * s, -0.25, 0.07], 0.065);
+        L2("white", [[0.1 * s, -0.36, 0], [0.11 * s, -0.45, 0.02]], [0.085, 0.08]);
+      });
+      B2("sky", [0, -0.23, 0.13], [0.09, 0.06, 0.02]);
+      for (const x of [-0.04, 0.04]) E2("red", [x, -0.23, 0.155], [0.022, 0.022, 0.012]);
+    },
+    comet: () => {
+      L2("sky", [[0.18, -0.16, 0], [-0.4, 0.3, 0]], [0.15, 0.02]);
+      L2("white", [[0.16, -0.1, 0.04], [-0.24, 0.36, 0.02]], [0.09, 0.015]);
+      L2("white", [[0.12, -0.2, 0.04], [-0.4, 0.12, 0.02]], [0.09, 0.015]);
+      E2("orange", [0.19, -0.18, 0.03], [0.2, 0.2, 0.19]);
+      E2("yellow", [0.22, -0.2, 0.1], [0.13, 0.13, 0.14]);
+    },
+    satellite: () => {
+      B2("tray", [0, 0, 0], [0.13, 0.19, 0.13]);
+      both((s) => {
+        L2("ash", [[0.12 * s, 0, 0], [0.2 * s, 0, 0]], [0.025, 0.025]);
+        B2("#4d74b8", [0.32 * s, 0, 0], [0.13, 0.16, 0.025]);
+        for (const y of [-0.055, 0.055]) L2("sky", [[0.21 * s, y, 0.025], [0.43 * s, y, 0.025]], [0.01, 0.01]);
+        L2("sky", [[0.32 * s, -0.14, 0.025], [0.32 * s, 0.14, 0.025]], [0.01, 0.01]);
+      });
+      L2("ash", [[0, 0.18, 0], [0, 0.32, 0]], [0.025, 0.02]);
+      E2("red", [0, 0.35, 0], 0.05);
+      C2("yellow", [0, -0.24, 0], 0.07, 0.17, 0.09);
+      E2("orange", [0, 0.04, 0.13], [0.06, 0.06, 0.025]);
+    }
+  };
+};
+
+// autobus/view.js
+var $ = (id) => document.getElementById(id);
+var calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+var number = 1;
+var game;
+var choice = { theme: 3, level: 0, amount: 0, traps: [1, 1, 0] };
+var options = { theme: THEMES, level: LEVELS, amount: AMOUNTS };
+var choose = (o) => {
+  for (const k in options) if (options[k][o?.[k]]) choice[k] = o[k];
+  if (Array.isArray(o?.traps)) choice.traps = TRAPS.map((_, i) => o.traps[i] ? 1 : 0);
+};
+try {
+  choose(JSON.parse(localStorage.getItem("autobus") ?? "{}"));
+} catch {
+}
+var COLOR = { eye: "#1e2330", white: "#fffaf0", red: "#dd4a42", green: "#6fae5b", dgreen: "#4c8a48", yellow: "#f5c847", orange: "#f08a3a", beak: "#f39a3d", brown: "#8a5a3a", frog: "#8fc6a0", pink: "#f3a0a0", purple: "#8b6bb0", sky: "#a9dbe6", road: "#6f7687", kerb: "#e9d9bd", grass: "#8cc47a", hill: "#7ab56c", water: "#4f9fd0", shine: "#8fd0ee", off: "#dcc3a4", belly: "#fbf3e4", tie: "#e0524d", tray: "#e6ecec", lime: "#a9c94f", lemon: "#fbe04e", grape: "#7d4f9e", coco: "#7b5136", kiwi: "#8d6b3f", pulp: "#a8cf55", cherry: "#b8232f", black: "#2c2f3a", ash: "#6d6a70", wood: "#c08a55" };
+var AIR = "#a9dfec";
+var seed = 7;
+var rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+var canvasTexture = (n, draw) => {
+  const c = document.createElement("canvas");
+  c.width = c.height = n;
+  draw(c.getContext("2d"), n);
+  const t = new T.CanvasTexture(c);
+  t.wrapS = t.wrapT = T.RepeatWrapping;
+  return t;
+};
+var bump = canvasTexture(512, (x, n) => {
+  x.fillStyle = "#808080";
+  x.fillRect(0, 0, n, n);
+  for (let i = 0; i < 420; i++) {
+    const r = 8 + rnd() * 34, a = rnd() * n, b = rnd() * n, g = x.createRadialGradient(a, b, 0, a, b, r), d = rnd() > 0.5 ? 255 : 0;
+    g.addColorStop(0, `rgba(${d},${d},${d},.16)`);
+    g.addColorStop(1, `rgba(${d},${d},${d},0)`);
+    x.fillStyle = g;
+    x.fillRect(a - r, b - r, 2 * r, 2 * r);
+  }
+  for (let k = 0; k < 16; k++) {
+    const a = rnd() * n, b = rnd() * n;
+    x.strokeStyle = "rgba(0,0,0,.13)";
+    x.lineWidth = 1.6;
+    for (let r = 4; r < 32; r += 5) {
+      x.beginPath();
+      x.ellipse(a, b, r, r * 1.35, k, 0, 6.3);
+      x.stroke();
+    }
+  }
+});
+var clay = new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.76, bumpMap: bump, bumpScale: 2 });
+var parts = [];
+var base = new T.Matrix4();
+var light = false;
+var M = (p, rot = [0, 0, 0], s = 1) => new T.Matrix4().compose(new T.Vector3(...p), new T.Quaternion().setFromEuler(new T.Euler(...rot)), new T.Vector3(s, s, s));
+var piece = (geo, color, m, wobble = true) => {
+  const n = geo.attributes.position, v = new T.Vector3(), s = rnd() * 9;
+  if (wobble) {
+    for (let i = 0; i < n.count; i++) {
+      v.fromBufferAttribute(n, i);
+      const k = 1 + 0.012 * Math.sin(v.x * 9 + s) + 0.012 * Math.sin(v.y * 8 + s * 2) + 0.01 * Math.sin(v.z * 10 + s);
+      n.setXYZ(i, v.x * k, v.y * k, v.z * k);
+    }
+    geo.computeVertexNormals();
+  }
+  const c = new T.Color(COLOR[color] ?? color), a = new Float32Array(n.count * 3);
+  for (let i = 0; i < n.count; i++) c.toArray(a, i * 3);
+  geo.setAttribute("color", new T.BufferAttribute(a, 3));
+  geo.applyMatrix4(m).applyMatrix4(base);
+  parts.push(geo.index ? geo : mergeVertices(geo));
+};
+var E = (c, p, r, rot) => {
+  r = Array.isArray(r) ? r : [r, r, r];
+  const m = Math.max(...r);
+  piece(new T.SphereGeometry(1, ...m > 0.4 ? [26, 18] : m > 0.15 ? light ? [16, 11] : [18, 12] : light ? [8, 6] : [10, 8]).scale(...r), c, M(p, rot), m > 0.1);
+};
+var B = (c, p, h, rot) => piece(new RoundedBoxGeometry(h[0] * 2, h[1] * 2, h[2] * 2, 3, Math.min(...h) * 0.7), c, M(p, rot), false);
+var C = (c, p, top, bottom, h, rot) => {
+  const b = Math.min(h * 0.45, 0.09), pts = [[0, -h / 2], [bottom - b, -h / 2], [bottom, -h / 2 + b], [top, h / 2 - b], [top - b, h / 2], [0, h / 2]].map((q) => new T.Vector2(...q));
+  piece(new T.LatheGeometry(new T.SplineCurve(pts).getPoints(light ? 9 : 14).map((v) => new T.Vector2(Math.max(0, v.x), v.y)), light ? 22 : 32), c, M(p, rot), top < 0.4);
+};
+var L = (c, pts, r) => {
+  const curve = pts.length > 2 ? new T.CatmullRomCurve3(pts.map((q) => new T.Vector3(...q))) : new T.LineCurve3(...pts.map((q) => new T.Vector3(...q)));
+  const rad = (u) => {
+    const k = u * (r.length - 1), i = Math.min(r.length - 2, k | 0);
+    return r[i] + (r[i + 1] - r[i]) * (k - i);
+  }, N = light ? 9 : 14, K = light ? 7 : 10, g = new T.TubeGeometry(curve, N, 1, K), a = g.attributes.position;
+  for (let i = 0; i <= N; i++) {
+    const q = curve.getPointAt(i / N), s = rad(i / N);
+    for (let j = 0; j <= K; j++) {
+      const n = i * (K + 1) + j;
+      a.setXYZ(n, q.x + (a.getX(n) - q.x) * s, q.y + (a.getY(n) - q.y) * s, q.z + (a.getZ(n) - q.z) * s);
+    }
+  }
+  g.computeVertexNormals();
+  piece(g, c, M([0, 0, 0]), false);
+  for (const u of [0, 1]) piece(new T.SphereGeometry(rad(u), ...light ? [7, 5] : [10, 8]), c, M(curve.getPointAt(u).toArray()), false);
+};
+var shape = (draw) => {
+  parts = [];
+  draw();
+  for (const g of parts) for (const k in g.attributes) if (!["position", "normal", "uv", "color"].includes(k)) g.deleteAttribute(k);
+  return mergeGeometries(parts);
+};
+var add = (geo, parent, x = 0, y = 0, z = 0) => {
+  const m = new T.Mesh(geo, clay);
+  m.position.set(x, y, z);
+  m.castShadow = m.receiveShadow = true;
+  parent.add(m);
+  return m;
+};
+var renderer = new T.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = T.PCFShadowMap;
+var canvas = renderer.domElement;
+document.body.prepend(canvas);
+var scene = new T.Scene();
+var camera = new T.PerspectiveCamera(48, 1, 0.5, 120);
+scene.add(camera);
+scene.background = new T.Color(AIR);
+scene.fog = new T.Fog(AIR, 34, 66);
+scene.add(new T.HemisphereLight("#fff7ea", "#c79a78", 1.9));
+var sun = new T.DirectionalLight("#fff2dc", 2.3);
+sun.position.set(-9, 14, 7);
+sun.target.position.set(0, 0, -4);
+scene.add(sun, sun.target);
+sun.castShadow = true;
+sun.shadow.mapSize.set(1024, 1024);
+Object.assign(sun.shadow.camera, { left: -11, right: 11, top: 12, bottom: -12, near: 1, far: 50 });
+sun.shadow.bias = -8e-4;
+sun.shadow.normalBias = 0.05;
+sun.shadow.radius = 4;
+var BUSZ = 2;
+var LANE = BUS.lane;
+var flat = (geo, x, y, z) => {
+  const m = add(geo, scene, x, y, z);
+  m.castShadow = false;
+  return m;
+};
+flat(shape(() => {
+  piece(new T.BoxGeometry(4.2, 0.1, 80), "road", M([0, -0.05, -28]), false);
+  for (const s of [-1, 1]) {
+    B("kerb", [3.05 * s, -0.02, -28], [0.95, 0.1, 40]);
+    piece(new T.BoxGeometry(40, 0.1, 80), "grass", M([24 * s, -0.1, -28]), false);
+  }
+}), 0, 0, 0);
+var DASH = 2.6;
+var dashes = flat(shape(() => {
+  for (const x of [-LANE / 2, LANE / 2]) for (let i = 0; i < 28; i++) piece(new T.BoxGeometry(0.09, 0.03, 1.2), "white", M([x, 0.012, 10 - i * DASH]), false);
+}), 0, 0, 0);
+var far = clay.clone();
+far.fog = false;
+for (const [x, z, a, b] of [[-26, -64, 24, 8], [2, -70, 26, 9.5], [30, -64, 24, 7.5]]) {
+  const m = flat(shape(() => E("hill", [0, 0, 0], [a, b, 3])), x, -1.5, z);
+  m.material = far;
+}
+for (const [x, y, k] of [[9, 17, 2.2], [-3, 15, 1.5], [-20, 19, 2], [24, 16, 1.8]]) {
+  const m = flat(shape(() => {
+    E("white", [0, 0, 0], [0.9, 0.5, 0.4]);
+    E("white", [-0.8, -0.1, 0], [0.6, 0.36, 0.35]);
+    E("white", [0.8, -0.12, 0], [0.65, 0.38, 0.35]);
+  }), x, y, -52);
+  m.material = far;
+  m.scale.setScalar(k);
+}
+var treeGeo = shape(() => {
+  light = true;
+  C("brown", [0, 0.45, 0], 0.12, 0.16, 0.9);
+  E("green", [0, 1.35, 0], [0.6, 0.7, 0.6]);
+  light = false;
+});
+var houseGeo = [["purple", "white"], ["red", "white"], ["sky", "red"], ["yellow", "purple"]].map(([a, b]) => shape(() => {
+  B(a, [0, 0.9, 0], [0.85, 0.9, 0.5]);
+  B(b, [0, 1.9, 0], [1, 0.16, 0.62]);
+  B("brown", [0.35, 0.5, 0.5], [0.22, 0.5, 0.06]);
+  B("white", [-0.35, 1.1, 0.5], [0.26, 0.24, 0.06]);
+}));
+var LOOP = 72;
+var props = [];
+for (let i = 0; i < 22; i++) {
+  const s = i % 2 ? 1 : -1, house = i % 5 === 2, m = add(house ? houseGeo[(i / 5 | 0) % 4] : treeGeo, scene, s * (house ? 5.9 : 5 + rnd() * 3.4), 0, 0);
+  m.scale.setScalar(house ? 1.35 : 1.25 + rnd() * 0.5);
+  if (house) m.rotation.y = -s * 0.5;
+  props.push({ m, d: i * LOOP / 22 + rnd() });
+}
+var bus = new T.Group();
+var body = new T.Group();
+scene.add(bus);
+bus.add(body);
+bus.position.z = BUSZ;
+var seatAt = (i) => new T.Vector3(i % 2 ? 0.29 : -0.29, 2.17, 1.02 - 0.5 * (i >> 1));
+var RIDE = 0.54;
+add(shape(() => {
+  B("yellow", [0, 1.05, 0], [0.62, 0.7, 1.35]);
+  B("yellow", [0, 1.76, 0], [0.56, 0.17, 1.25]);
+  B("sky", [0, 1.32, 1.33], [0.5, 0.3, 0.05]);
+  B("red", [0, 0.8, 1.34], [0.6, 0.06, 0.05]);
+  B("white", [0, 0.56, 1.36], [0.2, 0.09, 0.03]);
+  for (const x of [-1, 1]) {
+    E("red", [0.45 * x, 0.58, 1.36], [0.1, 0.1, 0.05]);
+    for (const z of [-0.8, -0.1, 0.6]) B("sky", [0.61 * x, 1.3, z], [0.05, 0.25, 0.26]);
+  }
+  for (let i = 0; i < BUS.seats; i++) {
+    const p = seatAt(i);
+    B("sky", [p.x, 1.93, p.z], [0.2, 0.05, 0.17]);
+  }
+}), body);
+var wheelGeo = shape(() => {
+  C("eye", [0, 0, 0], 0.34, 0.34, 0.24, [0, 0, Math.PI / 2]);
+  for (const s of [-1, 1]) {
+    C("white", [0.12 * s, 0, 0], 0.14, 0.14, 0.06, [0, 0, Math.PI / 2]);
+    E("off", [0.15 * s, 0.08, 0], 0.04);
+  }
+});
+var wheels = [[-0.52, 0.9], [0.52, 0.9], [-0.52, -0.9], [0.52, -0.9]].map(([x, z]) => add(wheelGeo, bus, x, 0.34, z));
+var made = {};
+var model = recipes({ E, B, C, L });
+var geoOf = (kind) => {
+  if (!made[kind]) {
+    light = true;
+    made[kind] = shape(model[kind]);
+    light = false;
+  }
+  return made[kind];
+};
+var puddleGeo = shape(() => {
+  E("water", [0, 0, 0], [0.58, 0.05, 0.62]);
+  E("water", [0.25, 0, 0.45], [0.33, 0.05, 0.3]);
+  E("shine", [-0.12, 0.035, -0.05], [0.25, 0.03, 0.2]);
+});
+var sheepGeo = shape(() => {
+  for (const [x, y, z] of [[0, 0.55, 0], [-0.35, 0.5, 0], [0.35, 0.52, 0], [-0.2, 0.75, 0.05], [0.2, 0.76, 0], [0, 0.5, 0.25]]) E("white", [x, y, z], [0.32, 0.3, 0.3]);
+  E("black", [0.62, 0.68, 0.12], [0.2, 0.22, 0.2]);
+  E("white", [0.6, 0.9, 0.1], [0.17, 0.12, 0.16]);
+  for (const x of [0, 0.13]) {
+    E("white", [0.6 + x, 0.72, 0.3], [0.05, 0.06, 0.03]);
+    E("eye", [0.61 + x, 0.72, 0.325], [0.025, 0.03, 0.02]);
+  }
+  for (const x of [-0.3, 0.25]) for (const z of [-0.12, 0.14]) C("black", [x, 0.16, z], 0.07, 0.07, 0.32);
+});
+var signGeo = shape(() => {
+  C("ash", [0, 0.95, 0], 0.05, 0.06, 1.9);
+  B("red", [0, 2.1, 0], [0.56, 0.52, 0.07]);
+  B("white", [0, 2.1, 0.05], [0.47, 0.43, 0.05]);
+});
+var blastGeo = ["ash", "orange", "lemon", "black"].map((c) => shape(() => E(c, [0, 0, 0], 0.3)));
+var dropGeo = shape(() => E("water", [0, 0, 0], 0.1));
+var smokeGeo = shape(() => E("white", [0, 0, 0], 0.16));
+var hud = new T.Group();
+camera.add(hud);
+var badge = add(shape(() => {
+  C("white", [0, 0.02, -0.5], 0.95, 0.95, 0.16, [Math.PI / 2, 0, 0]);
+  C("dgreen", [0, 0.02, -0.62], 1.05, 1.05, 0.14, [Math.PI / 2, 0, 0]);
+}), hud);
+var frog = new T.Group();
+badge.add(frog);
+add(shape(() => {
+  E("frog", [0, 0, 0], [0.6, 0.52, 0.5]);
+  for (const s of [-1, 1]) {
+    E("frog", [0.33 * s, 0.45, 0.08], 0.2);
+    E("white", [0.33 * s, 0.48, 0.23], [0.14, 0.15, 0.1]);
+    E("eye", [0.33 * s, 0.47, 0.33], [0.065, 0.08, 0.04]);
+    E("pink", [0.42 * s, -0.08, 0.45], [0.09, 0.06, 0.04]);
+  }
+}), frog);
+var mouth = add(shape(() => {
+  E("brown", [0, 0, 0], [0.2, 0.1, 0.07]);
+  E("pink", [0, -0.05, 0.05], [0.11, 0.045, 0.04]);
+}), frog, 0, -0.13, 0.47);
+var board = new T.Group();
+hud.add(board);
+var slotGeo = shape(() => {
+  C("white", [0, 0, 0], 0.42, 0.42, 0.14, [Math.PI / 2, 0, 0]);
+  C("off", [0, 0, 0.05], 0.32, 0.32, 0.1, [Math.PI / 2, 0, 0]);
+});
+var tickGeo = shape(() => L("dgreen", [[-0.16, -0.02, 0], [-0.04, -0.14, 0], [0.2, 0.16, 0]], [0.055, 0.06, 0.055]));
+var slots = [];
+var drawn = false;
+function drawSlots() {
+  board.clear();
+  slots = [];
+  const all = game.order.items.flatMap((o) => Array.from({ length: o.n }, (_, i) => ({ kind: o.kind, i }))), cols = all.length > 4 ? Math.ceil(all.length / 2) : all.length;
+  all.forEach(({ kind, i }, k) => {
+    const c = new T.Group();
+    c.position.set(k % cols * 0.98, -Math.floor(k / cols) * 0.98, 0);
+    board.add(c);
+    add(slotGeo, c);
+    const f = add(geoOf(kind), c, 0, 0.02, 0.3);
+    f.scale.setScalar(0.66);
+    const t = add(tickGeo, c, 0.2, -0.2, 0.62);
+    slots.push({ f, t, kind, i });
+  });
+  slotCols = Math.max(cols, 3);
+  slotRows = all.length > 4 ? 2 : 1;
+  placeHud();
+  fillSlots();
+  shadeless();
+}
+var slotCols = 3;
+var slotRows = 1;
+var fillSlots = () => slots.forEach(({ f, t, kind, i }) => {
+  const got = i < (game.have[kind] ?? 0);
+  f.visible = drawn || got;
+  t.visible = got;
+});
+var dotGeo = [shape(() => E("off", [0, 0, 0], 0.1)), shape(() => E("yellow", [0, 0, 0], 0.15))];
+var dotRow = new T.Group();
+hud.add(dotRow);
+var dots = [0, 1, 2, 3, 4].map((_, i) => dotGeo.map((g) => add(g, dotRow, i * 0.36)));
+var drawDots = (done) => dots.forEach(([a, b], i) => {
+  a.visible = i >= done;
+  b.visible = i < done;
+});
+var shadeless = () => hud.traverse((o) => {
+  o.castShadow = o.receiveShadow = false;
+});
+shadeless();
+var arrows = add(shape(() => {
+  for (const s of [-1, 1]) {
+    L("white", [[0.95 * s, 0, 0], [1.75 * s, 0, 0]], [0.09, 0.09]);
+    L("white", [[1.45 * s, 0, -0.3], [1.78 * s, 0, 0], [1.45 * s, 0, 0.3]], [0.09, 0.09, 0.09]);
+  }
+}), scene, 0, 0.16, BUSZ + 0.4);
+arrows.visible = false;
+var confetti = new T.InstancedMesh(new T.SphereGeometry(0.09, 8, 6).scale(1, 1, 0.3), new T.MeshStandardMaterial({ roughness: 0.8 }), 90);
+confetti.frustumCulled = false;
+confetti.visible = false;
+scene.add(confetti);
+{
+  const c = new T.Color();
+  for (let i = 0; i < 90; i++) confetti.setColorAt(i, c.set(COLOR[["red", "yellow", "green", "sky", "purple", "orange"][i % 6]]));
+}
+var bits = null;
+var dummy = new T.Object3D();
+var throwConfetti = () => {
+  if (calm) return;
+  bits = Array.from({ length: 90 }, () => ({ x: (rnd() * 2 - 1) * 4, y: 4.5 + rnd() * 4, z: BUSZ - 3 + rnd() * 3, v: 2 + rnd() * 2, r: rnd() * 6 }));
+  confetti.visible = true;
+};
+var audio;
+var tone = (a, b, d, type = "sine", vol = 0.15, at = 0) => {
+  if (!audio) return;
+  const t = audio.currentTime + at, o = audio.createOscillator(), g = audio.createGain();
+  o.type = type;
+  o.frequency.setValueAtTime(a, t);
+  o.frequency.exponentialRampToValueAtTime(Math.max(20, b), t + d);
+  g.gain.setValueAtTime(0, t);
+  g.gain.linearRampToValueAtTime(vol, t + 0.015);
+  g.gain.exponentialRampToValueAtTime(1e-3, t + d);
+  o.connect(g).connect(audio.destination);
+  o.start(t);
+  o.stop(t + d + 0.02);
+};
+var swish = () => {
+  if (!audio) return;
+  const t = audio.currentTime, n = audio.sampleRate * 0.16, b = audio.createBuffer(1, n, audio.sampleRate), d = b.getChannelData(0);
+  for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.sin(i / n * Math.PI);
+  const s = audio.createBufferSource(), f = audio.createBiquadFilter(), g = audio.createGain();
+  s.buffer = b;
+  f.type = "bandpass";
+  f.frequency.setValueAtTime(1200, t);
+  f.frequency.exponentialRampToValueAtTime(3800, t + 0.15);
+  g.gain.value = 0.3;
+  s.connect(f).connect(g).connect(audio.destination);
+  s.start(t);
+};
+var blast = () => {
+  if (!audio) return;
+  const t = audio.currentTime, n = audio.sampleRate * 0.6, b = audio.createBuffer(1, n, audio.sampleRate), d = b.getChannelData(0);
+  for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / n) ** 2;
+  const s = audio.createBufferSource(), f = audio.createBiquadFilter(), g = audio.createGain();
+  s.buffer = b;
+  f.type = "lowpass";
+  f.frequency.setValueAtTime(1100, t);
+  f.frequency.exponentialRampToValueAtTime(90, t + 0.5);
+  g.gain.value = 0.4;
+  s.connect(f).connect(g).connect(audio.destination);
+  s.start(t);
+  tone(130, 35, 0.5, "sine", 0.3);
+};
+var sfx = { boom: blast, baa: () => {
+  for (let i = 0; i < 6; i++) tone(i % 2 ? 330 : 400, i % 2 ? 320 : 380, 0.1, "sawtooth", 0.05, i * 0.08);
+}, horn: () => {
+  for (const t of [0, 0.2]) {
+    tone(392, 392, 0.14, "square", 0.05, t);
+    tone(494, 494, 0.14, "square", 0.05, t);
+  }
+}, hop: () => tone(300, 620, 0.16, "triangle", 0.16), slot: (n) => tone(520 + n * 130, 780 + n * 130, 0.2, "triangle", 0.14), extra: () => tone(300, 140, 0.3, "triangle", 0.16), turn: swish, splash: () => {
+  swish();
+  tone(700, 180, 0.35, "sine", 0.14);
+}, win: () => [523, 659, 784, 1047].forEach((f, i) => tone(f, f, 0.28, "triangle", 0.13, i * 0.1)), level: () => [523, 523, 659, 784, 659, 784, 1047].forEach((f, i) => tone(f, f, i === 6 ? 0.6 : 0.2, "triangle", 0.14, [0, 0.13, 0.26, 0.39, 0.56, 0.69, 0.85][i])) };
+var synth = self.speechSynthesis;
+var voice = null;
+var mode = synth ? "device" : "claude";
+var heard = false;
+var claudeVoice = null;
+var claudeAsked = false;
+var talk = { id: 0, level: 0 };
+var isEnglish = (v) => /^en([-_]|$)/i.test(v.lang);
+var isBritish = (v) => /^en[-_]GB/i.test(v.lang);
+function chooseVoice() {
+  const all = synth?.getVoices() ?? [];
+  if (!all.length) return;
+  const british = all.filter(isBritish), good = /Serena|Kate|Martha|Stephanie|Female|Sonia|Libby|Daniel|Arthur/i;
+  voice = british.find((v) => good.test(v.name)) ?? british[0] ?? all.find(isEnglish) ?? null;
+  if (!voice) mode = "claude";
+}
+chooseVoice();
+synth?.addEventListener?.("voiceschanged", () => {
+  if (!voice) {
+    chooseVoice();
+    if (voice) mode = "device";
+  }
+});
+var askClaude = self.claude?.use ? self.claude.use("tts").then((t) => {
+  claudeVoice = t;
+  claudeAsked = true;
+}).catch(() => {
+  claudeAsked = true;
+}) : (claudeAsked = true, null);
+var waiting = 0;
+function deviceSay(text, id, patience) {
+  return new Promise((done) => {
+    const u = new SpeechSynthesisUtterance(text);
+    if (voice) u.voice = voice;
+    u.lang = voice?.lang.replace("_", "-") ?? LANG;
+    u.rate = 0.85;
+    u.pitch = 1.15;
+    let started = false, over = false;
+    const stop = (ok) => {
+      if (over) return;
+      over = true;
+      clearTimeout(guard);
+      done(ok);
+    };
+    const guard = setTimeout(() => {
+      if (started) return;
+      if (synth.speaking && !synth.pending) {
+        started = heard = true;
+        setTimeout(() => stop(true), 3e3);
+      } else stop(false);
+    }, patience);
+    u.onstart = () => {
+      started = heard = true;
+      setTimeout(() => stop(true), 7e3);
+    };
+    u.onend = () => stop(true);
+    u.onerror = (e) => stop(started || e.error === "interrupted" || e.error === "canceled");
+    const go = () => {
+      if (id !== talk.id) return stop(false);
+      synth.resume?.();
+      synth.speak(u);
+    };
+    clearTimeout(waiting);
+    if (synth.speaking || synth.pending) {
+      synth.cancel();
+      waiting = setTimeout(go, 120);
+    } else go();
+  });
+}
+async function say(text, priority = 1, must = false) {
+  if (talk.level > priority) return;
+  const id = ++talk.id;
+  talk.level = priority;
+  let ok = false;
+  for (let n = must ? 3 : 1; mode === "device" && !ok && n && id === talk.id; n--) {
+    ok = await deviceSay(text, id, must ? 1800 : 2500);
+    if (!ok && id === talk.id) synth.cancel();
+  }
+  if (mode === "device" && !ok && !heard && id === talk.id) mode = "claude";
+  if (!ok && mode === "claude" && id === talk.id) {
+    if (!claudeAsked) await Promise.race([askClaude, new Promise((r) => setTimeout(r, 4e3))]);
+    if (claudeVoice) try {
+      await claudeVoice.speak(text, { language: "en", rate: 0.9 });
+      ok = true;
+    } catch (e) {
+      ok = e?.code === "replaced" || id !== talk.id;
+    }
+    if (!ok && !drawn && id === talk.id) {
+      drawn = true;
+      if (running) fillSlots();
+      tell(noteText);
+    }
+  }
+  if (id === talk.id) talk.level = 0;
+}
+var sayOrder = () => {
+  quiet = 0;
+  say(SAY.order(game.order), 5, true);
+  nod = 1;
+};
+var running = false;
+var quiet = 0;
+var nod = 0;
+var joy = 0;
+var bump2 = 0;
+var tremble = 0;
+var timers = [];
+var after = (s, f) => timers.push({ s, f });
+var groups = /* @__PURE__ */ new Map();
+var riders = /* @__PURE__ */ new Map();
+var hops = [];
+var loose = [];
+var SPREAD = [[[0, 0]], [[0.12, 0.62], [-0.1, -0.62]], [[0.1, 0.95], [-0.22, 0], [0.12, -0.95]]];
+var BIG = 1.45;
+var FEET = 0.67;
+var kerbX = (side) => side * 2.72;
+var hop = (m, to, { d = 0.5, up = 1, size = m.scale.x, wait = 0, end } = {}) => hops.push({ m, from: null, to, t: -wait, d, up, s0: m.scale.x, s1: size, end });
+var pop = (text, at) => {
+  const v = at.clone().project(camera), b = document.createElement("b");
+  b.className = "num";
+  b.textContent = text;
+  b.style.left = Math.max(40, Math.min(innerWidth - 40, (v.x + 1) / 2 * innerWidth)) + "px";
+  b.style.top = (1 - v.y) / 2 * innerHeight + "px";
+  document.body.append(b);
+  setTimeout(() => b.remove(), 1300);
+};
+var busSeat = (i) => body.localToWorld(seatAt(i));
+var leave = (rider, k = 0) => {
+  const m = riders.get(rider.id);
+  riders.delete(rider.id);
+  if (!m) return;
+  hops = hops.filter((h) => h.m !== m);
+  scene.attach(m);
+  const side = game.x > 0.1 ? 1 : game.x < -0.1 ? -1 : k % 2 ? 1 : -1, z = BUSZ - 2.6 + (k >> (Math.abs(game.x) > 0.1 ? 0 : 1)) * 0.95;
+  hop(m, new T.Vector3(kerbX(side), FEET, Math.min(z, BUSZ + 1.6)), { d: 0.6, up: 1.3, size: BIG * 0.8, wait: k * 0.12, end: () => loose.push({ m, t: 0, y: FEET }) });
+};
+var on = {
+  order() {
+    drawSlots();
+    drawDots(game.index);
+    sfx.horn();
+    sayOrder();
+  },
+  row({ row }) {
+    const g = new T.Group();
+    scene.add(g);
+    groups.set(row.id, { g, row, t: 0 });
+    if (row.trap) {
+      if (row.trap === "puddle") add(puddleGeo, g, 0, 0.012, 0).castShadow = false;
+      if (row.trap === "sheep") {
+        const m = add(sheepGeo, g);
+        m.scale.set(1.2 * row.dir, 1.2, 1.2);
+      }
+      if (row.trap === "bomb") add(geoOf("bomb"), g, 0, 0.5, 0).scale.setScalar(1.25);
+      return;
+    }
+    g.position.x = kerbX(row.side);
+    if (row.stop) {
+      const m = add(signGeo, g, -row.side * 0.05, 0, 0);
+      m.scale.setScalar(1.15);
+      add(geoOf(row.kind), g, -row.side * 0.05, 2.4, 0.2).scale.setScalar(1.05);
+      return;
+    }
+    for (const [x, z] of SPREAD[row.n - 1]) add(geoOf(row.kind), g, x, FEET, z).scale.setScalar(BIG);
+  },
+  gone({ row }) {
+    const o = groups.get(row.id);
+    if (o) o.bye = 0;
+  },
+  board({ row, riders: up, was, have }) {
+    const { g } = groups.get(row.id), kids = [...g.children];
+    let n = was;
+    up.forEach((r, i) => {
+      const m = row.stop ? kids[1] : kids[r.from], good = !r.extra, c = good ? ++n : 0;
+      scene.attach(m);
+      climb(r, m, i * 0.3, () => {
+        if (good) {
+          sfx.slot(c);
+          pop(c, busSeat(r.seat));
+          fillSlots();
+        } else sfx.extra();
+      });
+    });
+    quiet = 0;
+    sfx.hop();
+    if (have > was) {
+      nod = 1;
+      say(SAY.count(row.kind, was, have, game.order.items.length > 1), 3);
+    }
+  },
+  load({ riders: up }) {
+    up.forEach((r, i) => {
+      const side = i % 2 ? 1 : -1, m = add(geoOf(r.kind), scene, kerbX(side), FEET, BUSZ + 0.8 - (i >> 1) * 0.7);
+      m.scale.setScalar(BIG * 0.8);
+      climb(r, m, 0.15 + i * 0.1);
+    });
+    sfx.hop();
+  },
+  extra({ kind, tooMany }) {
+    after(0.5, () => say(tooMany ? SAY.tooMany(kind) : SAY.extra(kind), 2));
+  },
+  // se bajan: porque tocaba (con have), o porque el autobús iba lleno
+  out({ riders: list2, kind, was, have }) {
+    for (const r of list2) {
+      if (have) {
+        sfx.slot(have);
+        pop(have, busSeat(r.seat));
+      }
+      leave(r);
+    }
+    if (have) {
+      quiet = 0;
+      nod = 1;
+      fillSlots();
+      sfx.hop();
+      say(SAY.count(kind, was, have, false), 3);
+    }
+  },
+  trap({ row, riders: list2 }) {
+    const x = trapX(row, 0), o = groups.get(row.id);
+    bump2 = 1.6;
+    list2.forEach((r, k) => leave(r, k));
+    fillSlots();
+    say(SAY[row.trap](), 4);
+    if (row.trap === "puddle") {
+      sfx.splash();
+      burst([dropGeo], x, 0.2, BUSZ - 0.8, 14, 3.2);
+    }
+    if (row.trap === "sheep") {
+      sfx.baa();
+      o.run = row.x > game.x || row.x === game.x && row.dir > 0 ? 1 : -1;
+    }
+    if (row.trap === "bomb") {
+      sfx.boom();
+      scene.remove(o.g);
+      groups.delete(row.id);
+      burst(blastGeo, x, 0.8, BUSZ - 0.8, 20, 4.5, true);
+      tremble = calm ? 0 : 1;
+    }
+  },
+  win({ left }) {
+    sfx.win();
+    joy = 1;
+    throwConfetti();
+    [...game.seats].filter(Boolean).forEach((r, k) => after(0.5 + k * 0.02, () => leave(r, k)));
+    talkThen(SAY.win(game.order, left), 4, 1.6, () => {
+      game.next();
+      flush();
+    });
+    drawDots(game.index + 1);
+  },
+  // nivel terminado: se anuncia con cartel, fanfarria y voz, y empieza el siguiente
+  end() {
+    joy = 1;
+    throwConfetti();
+    sfx.level();
+    const n = number + 1;
+    announce(`Level ${n}`);
+    talkThen(SAY.level(n), 5, 2.6, () => {
+      $("cheer").hidden = true;
+      play(n);
+    });
+  }
+};
+var drops = [];
+var climb = (r, m, wait, end) => {
+  riders.set(r.id, m);
+  hop(m, () => busSeat(r.seat), { d: 0.5, up: 1.1, size: RIDE, wait, end: () => {
+    body.attach(m);
+    m.position.copy(seatAt(r.seat));
+    m.rotation.set(0, 0, 0);
+    bump2 = 1;
+    end?.();
+  } });
+};
+var burst = (geos, x, y, z, n, force, slow2) => {
+  for (let i = 0; i < n; i++) {
+    const a = i / n * 6.283, v = force * (0.3 + rnd() * 0.7), m = add(geos[i % geos.length], scene, x, y, z);
+    drops.push({ m, vx: Math.cos(a) * v, vy: slow2 ? Math.abs(Math.sin(a)) * v + 0.8 : 2.5 + rnd() * 2.5, vz: Math.sin(a) * v, t: 0, smoke: slow2 });
+  }
+};
+var announce = (text) => {
+  board.clear();
+  slots = [];
+  $("cheer").firstElementChild.textContent = text;
+  $("cheer").hidden = false;
+};
+function talkThen(text, level, least, then) {
+  let said = false, turns = 0;
+  say(text, level, level > 4).finally(() => said = true);
+  const go = () => {
+    if (!said && ++turns < 20) return after(0.25, go);
+    then();
+  };
+  after(least, go);
+}
+function clear() {
+  for (const { g } of groups.values()) scene.remove(g);
+  groups.clear();
+  for (const m of riders.values()) m.removeFromParent();
+  riders.clear();
+  for (const o of [...hops, ...loose, ...drops]) o.m.removeFromParent();
+  hops = [];
+  loose = [];
+  drops = [];
+  board.clear();
+  slots = [];
+}
+var newGame = (n) => {
+  const level = levelFor(n);
+  return createGame(level, { kinds: wordsFor(level, choice.theme), traps: TRAPS.filter((_, i) => choice.traps[i]).map((t) => t.trap), chance: AMOUNTS[choice.amount].chance });
+};
+function play(n, from = 0) {
+  clear();
+  timers = [];
+  quiet = 0;
+  number = n;
+  game = newGame(n);
+  $("version").textContent = label();
+  running = true;
+  game.start(from);
+  flush();
+}
+var label = () => {
+  const on2 = TRAPS.filter((_, i) => choice.traps[i]).map((t) => t.name.toLowerCase());
+  return [`Nivel ${number}`, THEMES[choice.theme].name.toLowerCase(), on2.length ? `${AMOUNTS[choice.amount].name.toLowerCase()} trampas` : "sin trampas"].join(" · ");
+};
+var flush = () => {
+  while (game.events.length) {
+    const e = game.events.shift();
+    on[e.type]?.(e);
+  }
+};
+var noteText = $("note").textContent;
+var noteTimer = 0;
+function tell(text) {
+  clearTimeout(noteTimer);
+  $("note").textContent = text;
+  $("note").hidden = false;
+  noteTimer = setTimeout(() => $("note").hidden = true, 6e3);
+}
+var resume = null;
+function begin(n, from = 0) {
+  audio ??= new (self.AudioContext || self.webkitAudioContext)();
+  audio.resume?.();
+  $("start").hidden = true;
+  $("back").hidden = false;
+  hud.visible = true;
+  running = true;
+  resize();
+  talk.level = 0;
+  arrows.visible = true;
+  play(n, from);
+}
+function showStart() {
+  running = false;
+  finger = null;
+  timers = [];
+  talk.id++;
+  talk.level = 0;
+  synth?.cancel();
+  claudeVoice?.stop?.();
+  clear();
+  hud.visible = false;
+  arrows.visible = false;
+  $("start").hidden = false;
+  $("back").hidden = true;
+  $("cheer").hidden = true;
+  resize();
+  setup();
+}
+function setup() {
+  clear();
+  number = choice.level + 1;
+  game = newGame(number);
+  Object.keys(THEMES[choice.theme].words).slice(0, 5).forEach((kind, i) => {
+    const m = add(geoOf(kind), body);
+    m.position.copy(seatAt([0, 1, 3, 4, 7][i]));
+    m.scale.setScalar(RIDE);
+    riders.set(-1 - i, m);
+  });
+  for (const k in options) for (const b of $(k).children) b.setAttribute("aria-pressed", +b.value === choice[k]);
+  [...$("traps").children].forEach((b, i) => b.setAttribute("aria-pressed", !!choice.traps[i]));
+  $("amount").parentElement.classList.toggle("dim", !choice.traps.some(Boolean));
+  try {
+    localStorage.setItem("autobus", JSON.stringify(choice));
+  } catch {
+  }
+}
+var button = (text, value, click) => {
+  const b = document.createElement("button");
+  b.value = value;
+  b.textContent = text;
+  b.onclick = () => {
+    resume = null;
+    click();
+    setup();
+  };
+  return b;
+};
+for (const k in options) $(k).append(...options[k].map((o, i) => {
+  const b = button(o.name ?? i + 1, i, () => choice[k] = i);
+  if (!o.name) b.ariaLabel = `Nivel ${i + 1}`;
+  return b;
+}));
+$("traps").append(...TRAPS.map((t, i) => button(t.name, i, () => choice.traps[i] ^= 1)));
+$("go").onclick = () => {
+  const q = resume;
+  resume = null;
+  begin(q?.number ?? choice.level + 1, q?.index ?? 0);
+};
+$("back").onclick = () => showStart();
+var ray = new T.Raycaster();
+var ground = new T.Plane(new T.Vector3(0, 0, 1), -BUSZ);
+var hit = new T.Vector3();
+var spot = new T.Vector3();
+var steer = (lane) => {
+  lane = Math.max(-1, Math.min(1, lane));
+  if (lane !== game.lane) {
+    game.lane = lane;
+    sfx.turn();
+    arrows.visible = false;
+  }
+};
+var follow = (e) => {
+  ray.setFromCamera({ x: e.clientX / innerWidth * 2 - 1, y: 1 - e.clientY / innerHeight * 2 }, camera);
+  if (!ray.ray.intersectPlane(ground, hit)) return;
+  const at = hit.x / LANE;
+  if (Math.abs(at - game.lane) > 0.6) steer(Math.round(at));
+};
+var onFrog = (e) => {
+  badge.getWorldPosition(spot).project(camera);
+  return Math.hypot(e.clientX - (spot.x + 1) / 2 * innerWidth, e.clientY - (1 - spot.y) / 2 * innerHeight) < Math.max(56, innerHeight * 0.085);
+};
+var finger = null;
+canvas.addEventListener("pointerdown", (e) => {
+  if (!running) return;
+  if (onFrog(e)) {
+    if (game.phase === "play") sayOrder();
+    return;
+  }
+  finger = e.pointerId;
+  follow(e);
+});
+canvas.addEventListener("pointermove", (e) => {
+  if (running && finger === e.pointerId) follow(e);
+});
+for (const t of ["pointerup", "pointercancel"]) addEventListener(t, (e) => {
+  if (finger === e.pointerId) finger = null;
+});
+addEventListener("keydown", (e) => {
+  if (!running) return;
+  if (e.key === "ArrowLeft") steer(game.lane - 1);
+  if (e.key === "ArrowRight") steer(game.lane + 1);
+  if (e.key === " " && e.target === document.body && game.phase === "play") sayOrder();
+});
+function resize() {
+  const w = innerWidth, h = innerHeight, a = w / h, t = Math.min(0.8, Math.max(0.445, 2.85 / (10.6 * a)));
+  renderer.setSize(w, h, false);
+  camera.aspect = a;
+  camera.fov = 2 * Math.atan(t) * 180 / Math.PI;
+  camera.position.set(0, 5.6, 12);
+  camera.lookAt(0, 1.4, -5);
+  if (!running && h > 520) camera.setViewOffset(w, h, 0, h * 0.28, w, h);
+  else camera.clearViewOffset();
+  camera.updateProjectionMatrix();
+  tan = t;
+  placeHud();
+}
+var tan = 0.445;
+function placeHud() {
+  const hh = 10 * tan, hw = hh * camera.aspect, s = Math.min(1, hw / 2.35) * 0.8, left = -Math.min(hw, 5) + 1.2 * s;
+  hud.position.set(0, 0, -10);
+  badge.scale.setScalar(s);
+  badge.position.set(left, hh - 1.25 * s, 0);
+  const k = Math.min(s * 1.12, (hw - left - 1.32 * s) / (slotCols * 0.98), slotRows > 1 ? s * 0.84 : 9);
+  board.scale.setScalar(k);
+  board.position.set(left + 1.15 * s + 0.5 * k, badge.position.y + (slotRows > 1 ? 0.62 : 0.22) * s, 0);
+  dotRow.scale.setScalar(s);
+  dotRow.position.set(board.position.x - 0.3 * k, badge.position.y - (slotRows > 1 ? 0.78 : 0.62) * s, 0);
+}
+addEventListener("resize", resize);
+var last = performance.now();
+var debt = 0;
+var clock = 0;
+var frames = 0;
+var slow = 0;
+var idle = 0;
+var sag = 0;
+var near = (a, b, k) => a + (b - a) * k;
+var ease = (u) => u * u * (3 - 2 * u);
+function frame(now) {
+  const dt = Math.min(0.1, (now - last) / 1e3);
+  last = now;
+  clock += dt;
+  let went = 0;
+  if (running && !document.hidden) {
+    const s = game.s;
+    debt += dt;
+    while (debt >= 1 / 60) {
+      game.step(1 / 60);
+      debt -= 1 / 60;
+    }
+    went = game.s - s;
+    flush();
+    for (const t of timers) t.s -= dt;
+    const due = timers.filter((t) => t.s <= 0);
+    timers = timers.filter((t) => t.s > 0);
+    due.forEach((t) => t.f());
+    flush();
+    if (game.phase === "play" && (quiet += dt) > 13) sayOrder();
+  } else if (!running && !calm) went = dt * 2.4;
+  idle += went;
+  const k = Math.min(1, dt * 10);
+  joy = Math.max(0, joy - dt * 0.55);
+  nod = Math.max(0, nod - dt * 0.6);
+  bump2 = Math.max(0, bump2 - dt * 3);
+  for (const p of props) {
+    let z = (p.d + idle) % LOOP;
+    p.m.position.z = z - LOOP + 14;
+  }
+  dashes.position.z = idle % DASH;
+  bus.position.x = game.x;
+  bus.rotation.y = near(bus.rotation.y, -game.v * 0.055, k);
+  body.rotation.z = near(body.rotation.z, game.v * 0.018, k);
+  const heavy = game.extras, bounce = calm ? 0 : Math.abs(Math.sin(idle * 2.6)) * 0.025 + Math.sin(bump2 * Math.PI) * 0.07;
+  sag = near(sag, Math.min(0.2, heavy * 0.06), k);
+  body.position.y = bounce - sag;
+  body.scale.y = 1 - Math.sin(Math.min(1, bump2) * Math.PI) * 0.04;
+  for (const w of wheels) w.rotation.x = -idle / 0.34;
+  if (running && heavy && game.speed > 1 && !calm && Math.random() < dt * 5) {
+    const m = add(smokeGeo, scene, game.x + 0.4, 0.3, BUSZ + 1.5);
+    drops.push({ m, vx: rnd() - 0.5, vy: 0.5, vz: 1.5, t: 0, smoke: true });
+  }
+  for (const [id, o] of groups) {
+    o.t += dt;
+    o.g.position.z = BUSZ - (o.row.d - game.s);
+    if (o.bye >= 0) o.bye += dt * 3;
+    const s = Math.min(1, o.t * 2.5) * (o.bye >= 0 ? Math.max(0, 1 - o.bye) : 1);
+    o.g.scale.setScalar(Math.max(1e-3, ease(s)));
+    if (o.row.trap) {
+      const far2 = o.row.d - game.s;
+      if (o.run) {
+        o.row.x += o.run * dt * 5;
+        o.g.position.y = Math.abs(Math.sin(o.t * 9)) * 0.5;
+        o.g.position.x = o.row.x;
+        if (Math.abs(o.row.x) > 9) o.bye ??= 0;
+        continue;
+      }
+      o.g.position.x = o.row.x = trapX(o.row, far2);
+      const m = o.g.children[0];
+      if (o.row.trap === "sheep" && !calm) {
+        m.position.y = Math.abs(Math.sin(clock * 6)) * 0.08;
+        m.rotation.z = Math.sin(clock * 6) * 0.05;
+      }
+      if (o.row.trap === "bomb" && !calm) m.scale.setScalar(1.25 + Math.sin(clock * 8) * 0.07);
+      continue;
+    }
+    if (o.row.stop) {
+      if (!calm && o.g.children[1]) o.g.children[1].rotation.z = Math.sin(clock * 3 + id) * 0.12;
+      continue;
+    }
+    o.g.children.forEach((m, i) => {
+      if (!calm) m.position.y = FEET + Math.max(0, Math.sin(clock * 5 + id * 2 + i * 2.1)) * 0.1;
+    });
+    if (o.bye >= 1 || o.row.done && !o.g.children.length) {
+      scene.remove(o.g);
+      groups.delete(id);
+    }
+  }
+  for (const [id, o] of groups) if (o.bye >= 1) {
+    scene.remove(o.g);
+    groups.delete(id);
+  }
+  hops = hops.filter((h) => {
+    h.t += dt;
+    if (h.t < 0) {
+      if (h.m.parent === scene) h.m.position.z += went;
+      return true;
+    }
+    h.from ??= h.m.position.clone();
+    const u = Math.min(1, h.t / h.d), to = typeof h.to === "function" ? h.to() : h.to;
+    h.m.position.lerpVectors(h.from, to, u);
+    h.m.position.y += Math.sin(u * Math.PI) * h.up;
+    h.m.scale.setScalar(near(h.s0, h.s1, u));
+    h.m.rotation.z = Math.sin(u * Math.PI * 2) * 0.25;
+    if (u >= 1) {
+      h.m.rotation.z = 0;
+      h.end?.();
+    }
+    return u < 1;
+  });
+  loose = loose.filter((o) => {
+    o.t += dt;
+    o.m.position.z += went;
+    o.m.position.y = o.y + (calm ? 0 : Math.abs(Math.sin(o.t * 7)) * 0.22 * Math.max(0, 1 - o.t / 3));
+    if (o.m.position.z > 11) {
+      scene.remove(o.m);
+      return false;
+    }
+    return true;
+  });
+  drops = drops.filter((p) => {
+    p.t += dt;
+    if (!p.smoke) p.vy -= 11 * dt;
+    p.m.position.x += p.vx * dt;
+    p.m.position.y += p.vy * dt;
+    p.m.position.z += p.vz * dt;
+    const u = p.t / 0.8;
+    p.m.scale.setScalar(Math.max(0.01, p.smoke ? (1 - u) * (1 + u) : 1 - u * 0.8));
+    if (u >= 1) scene.remove(p.m);
+    return u < 1;
+  });
+  for (const m of riders.values()) if (m.parent === body && !calm) m.position.y = 2.17 + Math.abs(Math.sin(clock * 6 + m.id)) * (0.02 + joy * 0.16);
+  frog.position.y = Math.abs(Math.sin(clock * 9)) * 0.12 * Math.min(1, joy * 3);
+  frog.rotation.z = Math.sin(clock * 7) * 0.08 * nod;
+  mouth.scale.y = near(mouth.scale.y, talk.level ? 0.7 + Math.abs(Math.sin(clock * 11)) * 0.9 : 0.6, k * 1.5);
+  arrows.position.x = game.x;
+  arrows.scale.setScalar(1 + Math.sin(clock * 5) * 0.06);
+  if (bits) {
+    let alive = false;
+    bits.forEach((b, i) => {
+      b.y -= b.v * dt;
+      if (b.y > -1) alive = true;
+      dummy.position.set(b.x + Math.sin(clock * 2 + b.r) * 0.2, b.y, b.z);
+      dummy.rotation.set(clock * 3 + b.r, clock * 2, 0);
+      dummy.updateMatrix();
+      confetti.setMatrixAt(i, dummy.matrix);
+    });
+    confetti.instanceMatrix.needsUpdate = true;
+    if (!alive) {
+      bits = null;
+      confetti.visible = false;
+    }
+  }
+  tremble = Math.max(0, tremble - dt * 2.2);
+  scene.position.set(Math.sin(clock * 70) * 0.09 * tremble, Math.sin(clock * 57) * 0.07 * tremble, 0);
+  renderer.render(scene, camera);
+  if (running && frames < 240 && ++frames > 40) {
+    if (dt > 0.026) slow++;
+    if (frames === 160 && slow > 70) {
+      sun.castShadow = false;
+      renderer.setPixelRatio(Math.min(devicePixelRatio, 1.25));
+      resize();
+    }
+  }
+}
+showStart();
+renderer.setAnimationLoop(frame);
+document.addEventListener("visibilitychange", () => {
+  last = performance.now();
+  if (document.hidden) {
+    synth?.cancel();
+    claudeVoice?.stop?.();
+    audio?.suspend?.();
+  } else audio?.resume?.();
+});
+$("go").disabled = false;
+$("go").classList.add("ready");
+self.autobus = { get game() {
+  return game;
+}, get running() {
+  return running;
+}, get number() {
+  return number;
+}, scene, camera, renderer, choice, setup, begin, play, steer, voice: () => ({ mode, drawn, name: voice?.name }) };
+var hot = self.claude?.hot;
+hot?.snapshot?.(() => ({ ...choice, number: running ? number : 0, index: running ? Math.min(game.index, 4) : 0 }));
+hot?.ready?.((d) => {
+  if (!d) return;
+  choose(d);
+  showStart();
+  if (d.number > 0) resume = { number: d.number, index: Math.min(4, d.index | 0) };
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,1818 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>¡A cruzar juntos!</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&display=swap">
+<style>
+:root{color-scheme:light}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;background:#bfe6ee;color:#3b2a22;font:600 18px/1.3 "Baloo 2",ui-rounded,system-ui,sans-serif;user-select:none;-webkit-user-select:none}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+[hidden]{display:none!important}
+#start{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;gap:14px;padding:4vh 20px 3vh;text-align:center;pointer-events:none}
+h1{margin:0;font-size:clamp(42px,12.5vmin,92px);font-weight:800;line-height:.95;color:#fffaf0;text-shadow:0 5px 0 #2f7fa8,0 0 26px #0004}
+#msg{margin:0;max-width:21em;padding:9px 18px;border-radius:22px;background:#fffaf0;font-size:17px}
+#panel{pointer-events:auto;margin-top:auto;width:min(100%,430px);padding:12px;border-radius:26px;background:#fffaf0f2;display:grid;gap:7px}
+.row{display:flex;align-items:center;gap:10px}.row>span{width:66px;text-align:left;font-size:15px}.row>div{flex:1;display:flex;gap:6px;min-width:0}
+.row button{flex:1;min-width:0;height:44px;padding:0 4px;border:0;border-radius:15px;background:#dcebd2;color:#3b2a22;font:inherit;font-size:16px;line-height:1.05;cursor:pointer}
+.row button[aria-pressed=true]{background:#3d5a8a;color:#fffaf0}.row>div.wrap{flex-wrap:wrap}.row>div.wrap button{flex:1 1 40%}#level button{font-size:22px;font-weight:800}.dim{opacity:.4}
+#go{pointer-events:auto;width:92px;height:92px;border:0;border-radius:50%;background:#dd4a42;color:#fffaf0;box-shadow:0 9px 0 #9c2c27;display:grid;place-items:center;cursor:pointer;flex:none;opacity:.45;transition:opacity .3s}
+#go.ready{opacity:1}#go:active{transform:translateY(6px);box-shadow:0 3px 0 #9c2c27}#go svg{width:54px;height:54px}
+#back{position:fixed;bottom:12px;left:12px;height:46px;padding:0 16px 0 10px;border:0;border-radius:23px;background:#fffaf0d9;color:#3b2a22;font:inherit;font-size:15px;display:flex;align-items:center;gap:6px;cursor:pointer}
+#cheer{position:fixed;inset:0;display:grid;place-items:center;pointer-events:none}
+#cheer b{max-width:94vw;text-align:center;padding:.12em .5em;border-radius:.4em;background:#dd4a42;color:#fffaf0;font-size:clamp(54px,17vmin,130px);font-weight:800;line-height:1.15;box-shadow:0 .09em 0 #9c2c27;transform:rotate(-4deg);animation:pop .6s cubic-bezier(.2,1.7,.4,1) both}
+@keyframes pop{from{transform:scale(.2) rotate(12deg);opacity:0}}
+.num{position:fixed;margin:-.6em 0 0 -.5em;width:1em;text-align:center;pointer-events:none;font-size:clamp(54px,15vmin,96px);line-height:1;font-weight:800;color:#fffaf0;-webkit-text-stroke:.16em #1b2540;paint-order:stroke fill;animation:rise 1.3s ease-out both}
+@keyframes rise{0%{transform:scale(.2);opacity:0}18%{transform:scale(1.15);opacity:1}70%{opacity:1}100%{transform:translateY(-70px);opacity:0}}
+#say{position:fixed;padding:8px 16px 6px;border-radius:22px;background:#fffaf0;font-size:clamp(17px,5.4vmin,30px);line-height:1.12;pointer-events:none}#say b{display:block;font-size:1.65em;font-weight:800;line-height:1.05;white-space:nowrap}#say i{font-style:normal;color:#dd4a42}#say::before{content:"";position:absolute;left:-12px;top:20px;border:9px solid transparent;border-right:14px solid #fffaf0;border-left:0}
+#dots{position:fixed;display:flex;gap:5px;transform:translateX(-50%);pointer-events:none}#dots i{width:11px;height:11px;border-radius:50%;background:#fffaf0b0}#dots i.on{background:#f5c847;box-shadow:0 0 0 2px #c08a1f}
+#note{position:fixed;left:16px;right:16px;bottom:70px;margin:auto;width:fit-content;padding:10px 18px;border-radius:22px;background:#fffaf0;font-size:16px;text-align:center}
+:focus-visible{outline:5px solid #3b2a22;outline-offset:3px}
+@media(max-width:480px) and (max-height:700px){h1{font-size:40px}#start{gap:9px;padding:10px 14px}#go{width:74px;height:74px}#panel{padding:9px;gap:5px}.row button{height:38px}}
+@media(max-width:345px){.row{gap:6px}.row>span{font-size:13px;width:54px}.row button{font-size:14px;padding:0}}
+@media(max-height:520px){#start{display:grid;grid-template-columns:1fr auto;align-items:center;justify-items:center;padding:3vh 24px;gap:6px 24px}h1{grid-column:1/-1;font-size:38px}#panel{margin:0;padding:8px 10px;width:min(100%,600px);gap:5px}.row button{height:38px}}
+@media(prefers-reduced-motion:reduce){#cheer b{animation:none}.num{animation:hold 1.3s both}@keyframes hold{0%,80%{opacity:1}100%{opacity:0}}}
+#home{position:fixed;top:12px;left:12px;width:50px;height:50px;border:0;border-radius:50%;background:#f5c847;color:#8a5a3a;box-shadow:0 5px 0 #c08a1f;display:grid;place-items:center;cursor:pointer;pointer-events:auto}#home:active{transform:translateY(4px);box-shadow:0 1px 0 #c08a1f}
+@media(orientation:portrait) and (max-width:600px){#start{padding-top:max(8vh,70px)}}
+</style>
+<script type="importmap">{"imports":{
+"three":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js",
+"three/addons/":"https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"}}</script>
+</head>
+<body>
+<div id="start">
+  <button id="home" aria-label="Volver al menú de juegos" onclick="parent===self?location.href='../index.html':parent.postMessage('menu','*')"><svg viewBox="0 0 24 24" width="28" height="28" fill="currentColor" aria-hidden="true"><path d="M11.200 3.300a1.200 1.200 0 0 1 1.600 0l8.300 7.300c.8.700.3 1.900-.7 1.900H19v6.800c0 .9-.6 1.500-1.500 1.500H14v-5.300h-4v5.300H6.500c-.9 0-1.500-.6-1.500-1.500v-6.800H3.600c-1 0-1.500-1.200-.7-1.900z"/></svg></button>
+  <h1>¡A cruzar juntos!</h1>
+  <p id="msg" hidden></p>
+  <div id="panel">
+    <div class="row"><span id="l0">Llegar a</span><div id="goal" role="group" aria-labelledby="l0"></div></div>
+    <div class="row"><span id="l2">Completa</span><div id="who" role="group" aria-labelledby="l2"></div></div>
+    <div class="row"><span id="l1">Nivel</span><div id="level" role="group" aria-labelledby="l1"></div></div>
+  </div>
+  <button id="go" aria-label="Jugar" disabled><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.200v15.600a1 1 0 0 0 1.500.860l12.600-7.800a1 1 0 0 0 0-1.720L8.500 3.340A1 1 0 0 0 7 4.200z"/></svg></button>
+</div>
+<button id="back" hidden aria-label="Volver a elegir"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span id="version"></span></button>
+<div id="say" hidden role="status"><span></span><b></b></div>
+<div id="dots" hidden aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+<div id="cheer" hidden role="status"><b></b></div>
+<div id="note" hidden></div>
+<script>
+const fallo = t => { if (window.puente2) return; const m = document.getElementById('msg'); m.hidden = false; m.textContent = 'No se ha podido cargar el juego. Recarga la página o prueba con otro navegador. (' + String(t).slice(0, 90) + ')'; };
+addEventListener('error', e => e.target?.tagName !== 'LINK' && fallo(e.message || 'no se ha podido descargar una pieza'), true); addEventListener('unhandledrejection', e => fallo(e.reason?.message ?? e.reason));
+</script><script>{ const t = setInterval(() => { if (!document.getElementById('go').disabled || !document.getElementById('msg').hidden) { clearInterval(t); parent.postMessage('listo', '*'); } }, 60); }</script>
+<script type="module">
+// comun/base.js
+import * as T2 from "three";
+
+// comun/plastilina.js
+import * as T from "three";
+import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
+import { mergeGeometries, mergeVertices } from "three/addons/utils/BufferGeometryUtils.js";
+var COLOR = { wall: "#f4b78c", wall2: "#e99f77", floor: "#e8d3b0", floor2: "#d9b98c", skin: "#3d5a8a", belly: "#fbf3e4", beak: "#f39a3d", tie: "#e0524d", tray: "#e6ecec", eye: "#1e2330", white: "#fffaf0", red: "#dd4a42", green: "#6fae5b", lime: "#a9c94f", lemon: "#fbe04e", grape: "#7d4f9e", coco: "#7b5136", kiwi: "#8d6b3f", pulp: "#a8cf55", cherry: "#b8232f", black: "#2c2f3a", ash: "#6d6a70", wood: "#c08a55", dgreen: "#4c8a48", yellow: "#f5c847", orange: "#f08a3a", brown: "#8a5a3a", frog: "#8fc6a0", pink: "#f3a0a0", purple: "#8b6bb0", sky: "#a9dbe6", inside: "#7a4a35", off: "#dcc3a4" };
+var seed = 7;
+var rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+var canvasTexture = (n, draw) => {
+  const c = document.createElement("canvas");
+  c.width = c.height = n;
+  draw(c.getContext("2d"), n);
+  const t = new T.CanvasTexture(c);
+  t.wrapS = t.wrapT = T.RepeatWrapping;
+  return t;
+};
+var bump = canvasTexture(512, (x, n) => {
+  x.fillStyle = "#808080";
+  x.fillRect(0, 0, n, n);
+  for (let i = 0; i < 420; i++) {
+    const r = 8 + rnd() * 34, a = rnd() * n, b = rnd() * n, g = x.createRadialGradient(a, b, 0, a, b, r), d = rnd() > 0.5 ? 255 : 0;
+    g.addColorStop(0, `rgba(${d},${d},${d},.16)`);
+    g.addColorStop(1, `rgba(${d},${d},${d},0)`);
+    x.fillStyle = g;
+    x.fillRect(a - r, b - r, 2 * r, 2 * r);
+  }
+  for (let k = 0; k < 16; k++) {
+    const a = rnd() * n, b = rnd() * n;
+    x.strokeStyle = "rgba(0,0,0,.13)";
+    x.lineWidth = 1.6;
+    for (let r = 4; r < 32; r += 5) {
+      x.beginPath();
+      x.ellipse(a, b, r, r * 1.35, k, 0, 6.3);
+      x.stroke();
+    }
+  }
+});
+var clay = new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.76, bumpMap: bump, bumpScale: 2 });
+var parts = [];
+var base = new T.Matrix4();
+var light = false;
+var M = (p, rot = [0, 0, 0], s = 1) => new T.Matrix4().compose(new T.Vector3(...p), new T.Quaternion().setFromEuler(new T.Euler(...rot)), new T.Vector3(s, s, s));
+var piece = (geo, color, m, wobble = true) => {
+  const n = geo.attributes.position, v = new T.Vector3(), s = rnd() * 9;
+  if (wobble) {
+    for (let i = 0; i < n.count; i++) {
+      v.fromBufferAttribute(n, i);
+      const k = 1 + 0.012 * Math.sin(v.x * 9 + s) + 0.012 * Math.sin(v.y * 8 + s * 2) + 0.01 * Math.sin(v.z * 10 + s);
+      n.setXYZ(i, v.x * k, v.y * k, v.z * k);
+    }
+    geo.computeVertexNormals();
+  }
+  const c = new T.Color(COLOR[color] ?? color), a = new Float32Array(n.count * 3);
+  for (let i = 0; i < n.count; i++) c.toArray(a, i * 3);
+  geo.setAttribute("color", new T.BufferAttribute(a, 3));
+  geo.applyMatrix4(m).applyMatrix4(base);
+  parts.push(geo.index ? geo : mergeVertices(geo));
+};
+var E = (c, p, r, rot) => {
+  r = Array.isArray(r) ? r : [r, r, r];
+  const m = Math.max(...r);
+  piece(new T.SphereGeometry(1, ...m > 0.4 ? [26, 18] : m > 0.15 ? light ? [16, 11] : [18, 12] : light ? [8, 6] : [10, 8]).scale(...r), c, M(p, rot), m > 0.1);
+};
+var B = (c, p, h, rot) => piece(new RoundedBoxGeometry(h[0] * 2, h[1] * 2, h[2] * 2, 3, Math.min(...h) * 0.7), c, M(p, rot), false);
+var C = (c, p, top, bottom, h, rot) => {
+  const b = Math.min(h * 0.45, 0.09), pts = [[0, -h / 2], [bottom - b, -h / 2], [bottom, -h / 2 + b], [top, h / 2 - b], [top - b, h / 2], [0, h / 2]].map((q) => new T.Vector2(...q));
+  piece(new T.LatheGeometry(new T.SplineCurve(pts).getPoints(light ? 9 : 14).map((v) => new T.Vector2(Math.max(0, v.x), v.y)), light ? 22 : 32), c, M(p, rot), top < 0.4);
+};
+var L = (c, pts, r) => {
+  const curve = pts.length > 2 ? new T.CatmullRomCurve3(pts.map((q) => new T.Vector3(...q))) : new T.LineCurve3(...pts.map((q) => new T.Vector3(...q)));
+  const rad = (u) => {
+    const k = u * (r.length - 1), i = Math.min(r.length - 2, k | 0);
+    return r[i] + (r[i + 1] - r[i]) * (k - i);
+  }, N = light ? 9 : 14, K = light ? 7 : 10, g = new T.TubeGeometry(curve, N, 1, K), a = g.attributes.position;
+  for (let i = 0; i <= N; i++) {
+    const q = curve.getPointAt(i / N), s = rad(i / N);
+    for (let j = 0; j <= K; j++) {
+      const n = i * (K + 1) + j;
+      a.setXYZ(n, q.x + (a.getX(n) - q.x) * s, q.y + (a.getY(n) - q.y) * s, q.z + (a.getZ(n) - q.z) * s);
+    }
+  }
+  g.computeVertexNormals();
+  piece(g, c, M([0, 0, 0]), false);
+  for (const u of [0, 1]) piece(new T.SphereGeometry(rad(u), ...light ? [7, 5] : [10, 8]), c, M(curve.getPointAt(u).toArray()), false);
+};
+var shape = (draw) => {
+  parts = [];
+  draw();
+  for (const g of parts) for (const k in g.attributes) if (!["position", "normal", "uv", "color"].includes(k)) g.deleteAttribute(k);
+  return mergeGeometries(parts);
+};
+var add = (geo, parent, x = 0, y = 0, z = 0) => {
+  const m = new T.Mesh(geo, clay);
+  m.position.set(x, y, z);
+  m.castShadow = m.receiveShadow = true;
+  parent.add(m);
+  return m;
+};
+var slim = (draw) => {
+  light = true;
+  draw();
+  light = false;
+};
+var spike = (c, p, r, h, dir, sides2 = 6) => {
+  const g = new T.ConeGeometry(r, h, sides2).translate(0, h / 2, 0).toNonIndexed();
+  g.computeVertexNormals();
+  g.applyQuaternion(new T.Quaternion().setFromUnitVectors(new T.Vector3(0, 1, 0), new T.Vector3(...dir).normalize()));
+  piece(g, c, M(p), false);
+};
+
+// comun/base.js
+var $ = (id) => document.getElementById(id);
+var calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+var near = (a, b, k) => a + (b - a) * k;
+var ease = (u) => u * u * (3 - 2 * u);
+var H = Math.PI / 2;
+var both = (f) => {
+  f(-1);
+  f(1);
+};
+var pick = (a) => a[Math.floor(Math.random() * a.length)];
+var shuffle = (a) => a.map((v) => [Math.random(), v]).sort((p, q) => p[0] - q[0]).map((p) => p[1]);
+var int = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+var NUM = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve", "thirteen", "fourteen", "fifteen", "sixteen", "seventeen", "eighteen", "nineteen", "twenty"];
+var cap = (s) => s[0].toUpperCase() + s.slice(1);
+var S = { running: false, number: 1, index: 0, orders: [], order: null, phase: "idle", drawn: false, clock: 0 };
+var def;
+var options;
+var choice = {};
+var renderer = new T2.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = T2.PCFShadowMap;
+var canvas = renderer.domElement;
+document.body.prepend(canvas);
+var scene = new T2.Scene();
+var camera = new T2.PerspectiveCamera(28, 1, 0.5, 160);
+scene.add(camera);
+var hemi = new T2.HemisphereLight("#fff7ea", "#c79a78", 1.9);
+var sun = new T2.DirectionalLight("#fff2dc", 2.3);
+scene.add(hemi, sun, sun.target);
+sun.position.set(-4, 14, 15);
+sun.castShadow = true;
+sun.shadow.mapSize.set(1024, 1024);
+sun.shadow.bias = -8e-4;
+sun.shadow.normalBias = 0.05;
+sun.shadow.radius = 4;
+Object.assign(sun.shadow.camera, { left: -11, right: 11, top: 13, bottom: -12, near: 1, far: 60 });
+var put = (draw, parent = scene, x = 0, y = 0, z = 0, s = 1) => {
+  const m = add(shape(draw), parent, x, y, z);
+  m.scale.setScalar(s);
+  return m;
+};
+var labels = /* @__PURE__ */ new Set();
+function label(text, h, color = "#1b2540", parent = scene, x = 0, y = 0, z = 0) {
+  const c = document.createElement("canvas"), map = new T2.CanvasTexture(c);
+  c.width = 256;
+  c.height = 128;
+  map.colorSpace = T2.SRGBColorSpace;
+  map.anisotropy = 4;
+  const m = new T2.Mesh(new T2.PlaneGeometry(2 * h, h), new T2.MeshBasicMaterial({ map, transparent: true, depthWrite: false }));
+  m.position.set(x, y, z);
+  parent.add(m);
+  m.write = (t = m.text, col = m.color) => {
+    m.text = t;
+    m.color = col;
+    const q = c.getContext("2d");
+    q.clearRect(0, 0, 256, 128);
+    q.font = '800 108px "Baloo 2", ui-rounded, system-ui, sans-serif';
+    q.textAlign = "center";
+    q.textBaseline = "middle";
+    q.fillStyle = col;
+    q.fillText(t, 128, 72);
+    map.needsUpdate = true;
+  };
+  m.write(String(text), color);
+  labels.add(m);
+  m.drop = () => {
+    m.removeFromParent();
+    map.dispose();
+    m.material.dispose();
+    m.geometry.dispose();
+    labels.delete(m);
+  };
+  return m;
+}
+document.fonts?.load('800 80px "Baloo 2"').then(() => labels.forEach((m) => m.write())).catch(() => {
+});
+var hud = new T2.Group();
+camera.add(hud);
+var badge = put(() => {
+  C("white", [0, 0.02, -0.5], 0.95, 0.95, 0.16, [H, 0, 0]);
+  C("dgreen", [0, 0.02, -0.62], 1.05, 1.05, 0.14, [H, 0, 0]);
+}, hud);
+var frog = new T2.Group();
+badge.add(frog);
+put(() => {
+  E("frog", [0, 0, 0], [0.6, 0.52, 0.5]);
+  both((s) => {
+    E("frog", [0.33 * s, 0.45, 0.08], 0.2);
+    E("white", [0.33 * s, 0.48, 0.23], [0.14, 0.15, 0.1]);
+    E("eye", [0.33 * s, 0.47, 0.33], [0.065, 0.08, 0.04]);
+    E("pink", [0.42 * s, -0.08, 0.45], [0.09, 0.06, 0.04]);
+  });
+}, frog);
+var mouth = put(() => {
+  E("brown", [0, 0, 0], [0.2, 0.1, 0.07]);
+  E("pink", [0, -0.05, 0.05], [0.11, 0.045, 0.04]);
+}, frog, 0, -0.13, 0.47);
+hud.traverse((o) => {
+  o.castShadow = o.receiveShadow = false;
+});
+function bubble(small = "", big = "") {
+  const b = $("say");
+  b.hidden = !small && !big;
+  b.firstElementChild.textContent = small;
+  const e = b.lastElementChild;
+  e.replaceChildren(...String(big).split(/(\?)/).map((t) => {
+    const n = document.createElement(t === "?" ? "i" : "span");
+    n.textContent = t;
+    return n;
+  }));
+  e.hidden = !big;
+  fit();
+}
+function fit() {
+  const b = $("say"), e = b.lastElementChild;
+  e.style.fontSize = "";
+  if (b.hidden || e.hidden) return;
+  const room = parseFloat(b.style.maxWidth) - 32, w = e.scrollWidth;
+  if (room > 0 && w > room) e.style.fontSize = Math.max(17, parseFloat(getComputedStyle(e).fontSize) * room / w - 0.5) + "px";
+}
+var confetti = new T2.InstancedMesh(new T2.SphereGeometry(0.09, 8, 6).scale(1, 1, 0.3), new T2.MeshStandardMaterial({ roughness: 0.8 }), 90);
+confetti.frustumCulled = false;
+confetti.visible = false;
+scene.add(confetti);
+{
+  const c = new T2.Color();
+  for (let i = 0; i < 90; i++) confetti.setColorAt(i, c.set(COLOR[["red", "yellow", "green", "sky", "purple", "orange"][i % 6]]));
+}
+var bits = null;
+var dummy = new T2.Object3D();
+var spot = new T2.Vector3();
+var throwConfetti = () => {
+  if (calm) return;
+  const [w, y, z] = def.confetti ?? [4, 5, 0];
+  bits = Array.from({ length: 90 }, () => ({ x: (Math.random() * 2 - 1) * w, y: y + Math.random() * 4, z: z + Math.random() * 3, v: 2 + Math.random() * 2, r: Math.random() * 6 }));
+  confetti.visible = true;
+};
+var audio;
+var tone = (a, b, d, type = "sine", vol = 0.15, at3 = 0) => {
+  if (!audio) return;
+  const t = audio.currentTime + at3, o = audio.createOscillator(), g = audio.createGain();
+  o.type = type;
+  o.frequency.setValueAtTime(a, t);
+  o.frequency.exponentialRampToValueAtTime(Math.max(20, b), t + d);
+  g.gain.setValueAtTime(0, t);
+  g.gain.linearRampToValueAtTime(vol, t + 0.015);
+  g.gain.exponentialRampToValueAtTime(1e-3, t + d);
+  o.connect(g).connect(audio.destination);
+  o.start(t);
+  o.stop(t + d + 0.02);
+};
+var swish = () => {
+  if (!audio) return;
+  const t = audio.currentTime, n = audio.sampleRate * 0.16, b = audio.createBuffer(1, n, audio.sampleRate), d = b.getChannelData(0);
+  for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.sin(i / n * Math.PI);
+  const s = audio.createBufferSource(), f = audio.createBiquadFilter(), g = audio.createGain();
+  s.buffer = b;
+  f.type = "bandpass";
+  f.frequency.setValueAtTime(1200, t);
+  f.frequency.exponentialRampToValueAtTime(3800, t + 0.15);
+  g.gain.value = 0.3;
+  s.connect(f).connect(g).connect(audio.destination);
+  s.start(t);
+};
+var blast = () => {
+  if (!audio) return;
+  const t = audio.currentTime, n = audio.sampleRate * 0.6, b = audio.createBuffer(1, n, audio.sampleRate), d = b.getChannelData(0);
+  for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / n) ** 2;
+  const s = audio.createBufferSource(), f = audio.createBiquadFilter(), g = audio.createGain();
+  s.buffer = b;
+  f.type = "lowpass";
+  f.frequency.setValueAtTime(1100, t);
+  f.frequency.exponentialRampToValueAtTime(90, t + 0.5);
+  g.gain.value = 0.4;
+  s.connect(f).connect(g).connect(audio.destination);
+  s.start(t);
+  tone(130, 35, 0.5, "sine", 0.3);
+};
+var sfx = { pop: () => tone(500, 760, 0.12, "triangle", 0.13), no: () => tone(260, 150, 0.3, "triangle", 0.16), tick: () => tone(900, 900, 0.05, "square", 0.03), knock: () => {
+  tone(180, 90, 0.16, "square", 0.09);
+  tone(120, 60, 0.2, "sine", 0.2);
+}, boom: blast, baa: () => {
+  for (let i = 0; i < 6; i++) tone(i % 2 ? 330 : 400, i % 2 ? 320 : 380, 0.1, "sawtooth", 0.05, i * 0.08);
+}, horn: () => {
+  for (const t of [0, 0.2]) {
+    tone(392, 392, 0.14, "square", 0.05, t);
+    tone(494, 494, 0.14, "square", 0.05, t);
+  }
+}, hop: () => tone(300, 620, 0.16, "triangle", 0.16), slot: (n) => tone(520 + n * 130, 780 + n * 130, 0.2, "triangle", 0.14), extra: () => tone(300, 140, 0.3, "triangle", 0.16), turn: swish, splash: () => {
+  swish();
+  tone(700, 180, 0.35, "sine", 0.14);
+}, win: () => [523, 659, 784, 1047].forEach((f, i) => tone(f, f, 0.28, "triangle", 0.13, i * 0.1)), level: () => [523, 523, 659, 784, 659, 784, 1047].forEach((f, i) => tone(f, f, i === 6 ? 0.6 : 0.2, "triangle", 0.14, [0, 0.13, 0.26, 0.39, 0.56, 0.69, 0.85][i])) };
+var synth = self.speechSynthesis;
+var voice = null;
+var mode = synth ? "device" : "claude";
+var heard = false;
+var claudeVoice = null;
+var claudeAsked = false;
+var talk = S.talk = { id: 0, level: 0 };
+var isEnglish = (v) => /^en([-_]|$)/i.test(v.lang);
+var isBritish = (v) => /^en[-_]GB/i.test(v.lang);
+function chooseVoice() {
+  const all = synth?.getVoices() ?? [];
+  if (!all.length) return;
+  const british = all.filter(isBritish), good = /Serena|Kate|Martha|Stephanie|Female|Sonia|Libby|Daniel|Arthur/i;
+  voice = british.find((v) => good.test(v.name)) ?? british[0] ?? all.find(isEnglish) ?? null;
+  if (!voice) mode = "claude";
+}
+chooseVoice();
+synth?.addEventListener?.("voiceschanged", () => {
+  if (!voice) {
+    chooseVoice();
+    if (voice) mode = "device";
+  }
+});
+var askClaude = self.claude?.use ? self.claude.use("tts").then((t) => {
+  claudeVoice = t;
+  claudeAsked = true;
+}).catch(() => {
+  claudeAsked = true;
+}) : (claudeAsked = true, null);
+var waiting = 0;
+function deviceSay(text, id, patience) {
+  return new Promise((done) => {
+    const u = new SpeechSynthesisUtterance(text);
+    if (voice) u.voice = voice;
+    u.lang = voice?.lang.replace("_", "-") ?? "en-GB";
+    u.rate = 0.85;
+    u.pitch = 1.15;
+    let started = false, over = false;
+    const stop = (ok) => {
+      if (over) return;
+      over = true;
+      clearTimeout(guard);
+      done(ok);
+    };
+    const guard = setTimeout(() => {
+      if (started) return;
+      if (synth.speaking && !synth.pending) {
+        started = heard = true;
+        setTimeout(() => stop(true), 3e3);
+      } else stop(false);
+    }, patience);
+    u.onstart = () => {
+      started = heard = true;
+      setTimeout(() => stop(true), 7e3);
+    };
+    u.onend = () => stop(true);
+    u.onerror = (e) => stop(started || e.error === "interrupted" || e.error === "canceled");
+    const go = () => {
+      if (id !== talk.id) return stop(false);
+      synth.resume?.();
+      synth.speak(u);
+    };
+    clearTimeout(waiting);
+    if (synth.speaking || synth.pending) {
+      synth.cancel();
+      waiting = setTimeout(go, 120);
+    } else go();
+  });
+}
+async function say(text, priority = 1, must = false) {
+  if (talk.level > priority) return;
+  const id = ++talk.id;
+  talk.level = priority;
+  let ok = false;
+  for (let n = must ? 3 : 1; mode === "device" && !ok && n && id === talk.id; n--) {
+    ok = await deviceSay(text, id, must ? 1800 : 2500);
+    if (!ok && id === talk.id) synth.cancel();
+  }
+  if (mode === "device" && !ok && !heard && id === talk.id) mode = "claude";
+  if (!ok && mode === "claude" && id === talk.id) {
+    if (!claudeAsked) await Promise.race([askClaude, new Promise((r) => setTimeout(r, 4e3))]);
+    if (claudeVoice) try {
+      await claudeVoice.speak(text, { language: "en", rate: 0.9 });
+      ok = true;
+    } catch (e) {
+      ok = e?.code === "replaced" || id !== talk.id;
+    }
+    if (!ok && !S.drawn && id === talk.id) {
+      S.drawn = true;
+      tell("Este aparato no tiene voz en inglés, así que el pedido solo sale escrito.");
+    }
+  }
+  if (id === talk.id) talk.level = 0;
+}
+var hush = () => {
+  talk.id++;
+  talk.level = 0;
+  synth?.cancel();
+  claudeVoice?.stop?.();
+};
+var timers = [];
+var hops = [];
+var drops = [];
+var quiet = 0;
+var nod = 0;
+var joy = 0;
+var after = (s, f) => timers.push({ s, f });
+var hop = (m, to, { d = 0.5, up: up2 = 1, size = m.scale.x, wait = 0, spin = 0, turn: turn2, end } = {}) => {
+  hops = hops.filter((h) => h.m !== m);
+  hops.push({ m, from: null, to, t: -wait, d, up: up2, s0: m.scale.x, s1: size, spin, turn: turn2, r0: m.rotation.z, end });
+};
+var still = (m) => !hops.some((h) => h.m === m);
+var burst = (geos2, x, y, z, n, force, slow2) => {
+  for (let i = 0; i < n; i++) {
+    const a = i / n * 6.283, v = force * (0.3 + Math.random() * 0.7), m = add(geos2[i % geos2.length], scene, x, y, z);
+    drops.push({ m, vx: Math.cos(a) * v, vy: slow2 ? Math.abs(Math.sin(a)) * v + 0.8 : 2.5 + Math.random() * 2.5, vz: Math.sin(a) * v, t: 0, slow: slow2 });
+  }
+};
+var screen = (v) => {
+  const p = spot.copy(v).project(camera);
+  return [(p.x + 1) / 2 * innerWidth, (1 - p.y) / 2 * innerHeight];
+};
+var pop = (text, v) => {
+  const [x, y] = screen(v), b = document.createElement("b");
+  b.className = "num";
+  b.textContent = text;
+  b.style.left = Math.max(40, Math.min(innerWidth - 40, x)) + "px";
+  b.style.top = y + "px";
+  document.body.append(b);
+  setTimeout(() => b.remove(), 1300);
+};
+var cheer = (v = 1) => {
+  joy = v;
+};
+var joyful = () => joy;
+function talkThen(text, level, least, then) {
+  let said = false, turns = 0;
+  say(text, level, level > 3).finally(() => said = true);
+  nod = 1;
+  const go = () => {
+    if (!said && ++turns < 24) return after(0.25, go);
+    then();
+  };
+  after(least, go);
+}
+function ask() {
+  const q = def.ask(S.order);
+  quiet = 0;
+  nod = 1;
+  bubble(q.small, q.big);
+  say(q.say, 5, true);
+}
+var dots = () => {
+  [...$("dots").children].forEach((d, i) => d.classList.toggle("on", i < S.index + (S.phase === "won")));
+};
+function next() {
+  S.order = S.orders[S.index];
+  S.phase = "busy";
+  dots();
+  def.show(S.order, S.index);
+}
+function solve(q, least = 1.6) {
+  S.phase = "won";
+  dots();
+  sfx.win();
+  cheer();
+  throwConfetti();
+  bubble(q.small, q.big);
+  talkThen(q.say, 4, least, () => {
+    if (++S.index < S.orders.length) return next();
+    S.phase = "end";
+    cheer();
+    throwConfetti();
+    sfx.level();
+    bubble();
+    const n = S.number + 1;
+    $("cheer").firstElementChild.textContent = `Level ${n}`;
+    $("cheer").hidden = false;
+    talkThen(`Well done! Level ${NUM[n] ?? n}!`, 5, 2.4, () => {
+      $("cheer").hidden = true;
+      play(n);
+    });
+  });
+}
+function clear() {
+  for (const o of drops) o.m.removeFromParent();
+  hops = [];
+  drops = [];
+  timers = [];
+  def.clear();
+}
+function play(n, from = 0) {
+  clear();
+  quiet = 0;
+  S.number = n;
+  S.index = from;
+  S.orders = def.orders(n, choice);
+  $("version").textContent = [`Nivel ${n}`, ...def.about?.(choice) ?? []].join(" · ");
+  next();
+}
+var noteTimer = 0;
+function tell(text) {
+  clearTimeout(noteTimer);
+  $("note").textContent = text;
+  $("note").hidden = false;
+  noteTimer = setTimeout(() => $("note").hidden = true, 6e3);
+}
+var resume = null;
+var save = () => {
+  try {
+    localStorage.setItem(def.key, JSON.stringify(choice));
+  } catch {
+  }
+};
+function begin(n, from = 0) {
+  audio ??= new (self.AudioContext || self.webkitAudioContext)();
+  audio.resume?.();
+  S.running = true;
+  $("start").hidden = true;
+  for (const id of ["back", "dots"]) $(id).hidden = false;
+  hud.visible = true;
+  resize();
+  talk.level = 0;
+  play(n, from);
+}
+function showStart() {
+  S.running = false;
+  S.phase = "idle";
+  finger = null;
+  fingers.clear();
+  hush();
+  clear();
+  hud.visible = false;
+  bubble();
+  $("start").hidden = false;
+  for (const id of ["back", "cheer", "note", "dots"]) $(id).hidden = true;
+  resize();
+  setup();
+}
+function setup() {
+  for (const k in options) for (const b of $(k).children) b.setAttribute("aria-pressed", +b.value === choice[k]);
+  save();
+  def.clear();
+  def.idle(choice);
+}
+var finger = null;
+var at2 = (e) => ({ x: e.clientX, y: e.clientY });
+var ray = new T2.Raycaster();
+var flat = new T2.Plane();
+var hit = new T2.Vector3();
+var cast = (x, y) => {
+  ray.setFromCamera({ x: x / innerWidth * 2 - 1, y: 1 - y / innerHeight * 2 }, camera);
+  return ray;
+};
+var onPlane = (x, y, z = 0) => {
+  flat.set(spot.set(0, 0, 1), -z);
+  return cast(x, y).ray.intersectPlane(flat, hit);
+};
+var onFrog = ({ x, y }) => {
+  const [a, b] = screen(badge.getWorldPosition(new T2.Vector3()));
+  return Math.hypot(x - a, y - b) < Math.max(54, innerHeight * 0.08);
+};
+var fingers = /* @__PURE__ */ new Set();
+var mine = (e) => def.many ? fingers.has(e.pointerId) : finger === e.pointerId;
+canvas.addEventListener("pointerdown", (e) => {
+  if (!S.running || !def.many && finger !== null) return;
+  const p = at2(e);
+  if (onFrog(p)) {
+    if (S.phase === "play") ask();
+    return;
+  }
+  finger = e.pointerId;
+  fingers.add(finger);
+  try {
+    canvas.setPointerCapture(e.pointerId);
+  } catch {
+  }
+  quiet = 0;
+  def.down?.(p.x, p.y, e.pointerId);
+});
+canvas.addEventListener("pointermove", (e) => {
+  if (S.running && mine(e)) def.move?.(e.clientX, e.clientY, e.pointerId);
+});
+for (const t of ["pointerup", "pointercancel"]) canvas.addEventListener(t, (e) => {
+  if (mine(e)) {
+    finger = null;
+    fingers.delete(e.pointerId);
+    if (S.running) def.up?.(e.clientX, e.clientY, t === "pointercancel", e.pointerId);
+  }
+});
+addEventListener("keydown", (e) => {
+  if (S.running) def.key_?.(e.key);
+});
+function resize() {
+  const w = innerWidth, h = innerHeight;
+  renderer.setSize(w, h, false);
+  camera.aspect = w / h;
+  camera.clearViewOffset();
+  def.view(w / h, S.running, w, h);
+  camera.updateProjectionMatrix();
+  camera.updateMatrixWorld();
+  const hh = 10 * Math.tan(camera.fov * Math.PI / 360), hw = hh * camera.aspect, s = Math.min(1, hw / (2.35 * hh / 5.4)) * hh / 5.4 * (h < 500 ? 1.05 : 0.8), x = -(def.left ? hw : Math.min(hw, hh * 1.1)) + 1.2 * s;
+  hud.position.z = -10;
+  badge.scale.setScalar(s);
+  badge.position.set(x, hh - 1.27 * s - (camera.view?.enabled ? camera.view.offsetY / h * 2 * hh : 0), 0);
+  const k = h / 2 / hh, left2 = (x + 1.18 * s + hw) * k;
+  Object.assign($("say").style, { left: left2 + "px", top: 0.45 * s * k + "px", maxWidth: (S.limit ?? w) - left2 - 10 + "px" });
+  fit();
+  Object.assign($("dots").style, { left: (x + hw) * k + "px", top: 2.5 * s * k + "px" });
+}
+addEventListener("resize", () => resize());
+var last = performance.now();
+var frames = 0;
+var slow = 0;
+function frame(now) {
+  const dt = Math.min(0.1, (now - last) / 1e3);
+  last = now;
+  tick(dt);
+  renderer.render(scene, camera);
+  if (S.running && frames < 240 && ++frames > 40) {
+    if (dt > 0.026) slow++;
+    if (frames === 160 && slow > 70) {
+      sun.castShadow = false;
+      renderer.setPixelRatio(Math.min(devicePixelRatio, 1.25));
+      resize();
+    }
+  }
+}
+function tick(dt) {
+  const run = S.running && !document.hidden;
+  S.clock += dt;
+  const clock = S.clock;
+  if (run) {
+    for (const t of timers) t.s -= dt;
+    const due = timers.filter((t) => t.s <= 0);
+    timers = timers.filter((t) => t.s > 0);
+    due.forEach((t) => t.f());
+    if (S.phase === "play" && (quiet += dt) > 14) ask();
+  }
+  joy = Math.max(0, joy - dt * 0.5);
+  nod = Math.max(0, nod - dt * 0.6);
+  def.frame(dt, clock, S.running);
+  const done = [];
+  hops = hops.filter((h) => {
+    h.t += dt;
+    if (h.t < 0) return true;
+    h.from ??= h.m.position.clone();
+    const u = Math.min(1, h.t / h.d), to = typeof h.to === "function" ? h.to() : h.to;
+    h.m.position.lerpVectors(h.from, to, h.up ? u : ease(u));
+    h.m.position.y += Math.sin(u * Math.PI) * h.up;
+    h.m.scale.setScalar(near(h.s0, h.s1, u));
+    h.m.rotation.z = h.turn !== void 0 ? near(h.r0, h.turn, ease(u)) : h.spin ? h.r0 + u * h.spin * 6.283 : h.up ? Math.sin(u * Math.PI * 2) * 0.2 : h.r0;
+    if (u >= 1) {
+      if (h.turn === void 0 && h.up) h.m.rotation.z = h.spin ? h.r0 : 0;
+      done.push(h);
+    }
+    return u < 1;
+  });
+  done.forEach((h) => h.end?.());
+  drops = drops.filter((p) => {
+    p.t += dt;
+    if (!p.slow) p.vy -= 11 * dt;
+    p.m.position.x += p.vx * dt;
+    p.m.position.y += p.vy * dt;
+    p.m.position.z += p.vz * dt;
+    const u = p.t / 0.8;
+    p.m.scale.setScalar(Math.max(0.01, p.slow ? (1 - u) * (1 + u) : 1 - u * 0.8));
+    if (u >= 1) p.m.removeFromParent();
+    return u < 1;
+  });
+  const k = Math.min(1, dt * 12);
+  frog.position.y = Math.abs(Math.sin(clock * 9)) * 0.12 * Math.min(1, joy * 3);
+  frog.rotation.z = Math.sin(clock * 7) * 0.08 * nod;
+  mouth.scale.y = near(mouth.scale.y, talk.level ? 0.7 + Math.abs(Math.sin(clock * 11)) * 0.9 : 0.6, k);
+  if (bits) {
+    let alive = false;
+    const low = def.confetti?.[3] ?? -1;
+    bits.forEach((b, i) => {
+      b.y -= b.v * dt;
+      if (b.y > low) alive = true;
+      dummy.position.set(b.x + Math.sin(clock * 2 + b.r) * 0.2, b.y, b.z);
+      dummy.rotation.set(clock * 3 + b.r, clock * 2, 0);
+      dummy.updateMatrix();
+      confetti.setMatrixAt(i, dummy.matrix);
+    });
+    confetti.instanceMatrix.needsUpdate = true;
+    if (!alive) {
+      bits = null;
+      confetti.visible = false;
+    }
+  }
+}
+function launch(d) {
+  def = d;
+  options = { level: [1, 2, 3, 4, 5], ...d.options };
+  for (const k in options) choice[k] = d.first?.[k] ?? 0;
+  try {
+    const o = JSON.parse(localStorage.getItem(d.key) ?? "{}");
+    for (const k in options) if (options[k][o?.[k]] !== void 0) choice[k] = o[k];
+  } catch {
+  }
+  for (const k in options) $(k).append(...options[k].map((o, i) => {
+    const b = document.createElement("button");
+    b.value = i;
+    b.textContent = o;
+    if (k === "level") b.ariaLabel = `Nivel ${o}`;
+    b.onclick = () => {
+      resume = null;
+      choice[k] = i;
+      setup();
+    };
+    return b;
+  }));
+  $("go").onclick = () => {
+    const q = resume;
+    resume = null;
+    begin(q?.number ?? choice.level + 1, q?.index ?? 0);
+  };
+  $("back").onclick = () => showStart();
+  showStart();
+  renderer.setAnimationLoop(frame);
+  document.addEventListener("visibilitychange", () => {
+    last = performance.now();
+    if (document.hidden) {
+      synth?.cancel();
+      claudeVoice?.stop?.();
+      audio?.suspend?.();
+    } else audio?.resume?.();
+  });
+  $("go").disabled = false;
+  $("go").classList.add("ready");
+  return { S, tick, choice, play, begin, setup, scene, camera, renderer, voice: () => ({ mode, name: voice?.name }) };
+}
+
+// comun/models.js
+var TAU = Math.PI * 2;
+var ring = (n, f) => {
+  for (let i = 0; i < n; i++) f(Math.cos(i / n * TAU), Math.sin(i / n * TAU), i);
+};
+var both2 = (f) => {
+  f(-1);
+  f(1);
+};
+var recipes = ({ E: E2, B: B2, C: C2, L: L2 }) => {
+  const beast = (c) => {
+    E2(c, [0, -0.24, 0], [0.22, 0.19, 0.18]);
+    E2(c, [0, 0.08, 0.04], [0.28, 0.25, 0.24]);
+    both2((s) => {
+      E2("eye", [0.11 * s, 0.13, 0.26], [0.037, 0.047, 0.025]);
+      E2(c, [0.12 * s, -0.38, 0.08], [0.09, 0.07, 0.12]);
+    });
+  };
+  return {
+    /* fruta */
+    apple: () => {
+      E2("red", [0, 0, 0], [0.36, 0.33, 0.36]);
+      L2("brown", [[0, 0.28, 0], [0.04, 0.48, 0]], [0.035, 0.03]);
+      E2("green", [0.16, 0.46, 0], [0.15, 0.06, 0.09], [0, 0, 0.4]);
+    },
+    orange: () => {
+      E2("orange", [0, 0, 0], 0.33);
+      E2("dgreen", [0, 0.32, 0], [0.09, 0.03, 0.09]);
+    },
+    banana: () => {
+      const p = [], r = [];
+      for (let i = 0; i <= 10; i++) {
+        const a = -2.75 + i * 0.236;
+        p.push([Math.cos(a) * 0.55, Math.sin(a) * 0.5 + 0.35, 0]);
+        r.push(0.05 + 0.13 * Math.pow(Math.sin(Math.PI * i / 10), 0.6));
+      }
+      L2("yellow", p, r);
+      E2("brown", p[0], 0.06);
+      E2("brown", p[10], 0.06);
+    },
+    pear: () => {
+      E2("lime", [0, -0.05, 0], [0.34, 0.33, 0.34]);
+      E2("lime", [0, 0.24, 0], [0.2, 0.25, 0.2]);
+      L2("brown", [[0, 0.44, 0], [0.05, 0.62, 0]], [0.035, 0.03]);
+    },
+    watermelon: () => {
+      E2("dgreen", [0, 0, 0], [0.58, 0.42, 0.43]);
+      for (const a of [-0.34, 0, 0.34]) E2("green", [a, 0.015, 0.02], [0.055, 0.415 - Math.abs(a) * 0.3, 0.43 - Math.abs(a) * 0.27]);
+    },
+    strawberry: () => {
+      E2("red", [0, 0.06, 0], [0.3, 0.24, 0.28]);
+      E2("red", [0, -0.12, 0], [0.2, 0.24, 0.19]);
+      for (let i = 0; i < 5; i++) {
+        const a = i * 1.257;
+        E2("dgreen", [Math.cos(a) * 0.13, 0.28, Math.sin(a) * 0.13], [0.13, 0.035, 0.06], [0, -a, 0]);
+      }
+      for (const [x, y] of [[-0.13, 0.1], [0.12, 0.12], [0, -0.02], [-0.1, -0.13], [0.11, -0.1], [0, -0.24]]) for (const z of [-1, 1]) E2("lemon", [x, y, z * (y < -0.05 ? 0.2 : 0.265)], [0.022, 0.032, 0.02]);
+    },
+    lemon: () => {
+      E2("lemon", [0, 0, 0], [0.33, 0.25, 0.25]);
+      E2("lemon", [0.31, 0, 0], [0.1, 0.08, 0.08]);
+      E2("lemon", [-0.3, 0, 0], [0.09, 0.09, 0.09]);
+      E2("dgreen", [-0.36, 0.05, 0], [0.1, 0.03, 0.06], [0, 0, 0.6]);
+    },
+    pineapple: () => {
+      E2("beak", [0, -0.08, 0], [0.33, 0.42, 0.33]);
+      for (let j = 0; j < 4; j++) for (let i = 0; i < 7; i++) {
+        const a = (i + j % 2 / 2) * 0.898, y = -0.3 + j * 0.15, q = 0.33 * Math.sqrt(1 - ((y + 0.08) / 0.43) ** 2);
+        E2("yellow", [Math.cos(a) * q, y, Math.sin(a) * q], 0.055);
+      }
+      for (let i = 0; i < 6; i++) {
+        const a = i * 1.047;
+        L2("dgreen", [[0, 0.28, 0], [Math.cos(a) * 0.1, 0.5, Math.sin(a) * 0.1], [Math.cos(a) * 0.25, 0.66, Math.sin(a) * 0.25]], [0.06, 0.055, 0.015]);
+      }
+      L2("green", [[0, 0.3, 0], [0.02, 0.76, 0]], [0.06, 0.02]);
+    },
+    cherry: () => {
+      E2("cherry", [-0.19, -0.1, 0], 0.2);
+      E2("cherry", [0.2, -0.13, 0.02], 0.2);
+      L2("dgreen", [[-0.18, 0.08, 0], [-0.1, 0.3, 0], [0.05, 0.46, 0]], [0.025, 0.025, 0.03]);
+      L2("dgreen", [[0.2, 0.05, 0], [0.16, 0.28, 0], [0.05, 0.46, 0]], [0.025, 0.025, 0.03]);
+      E2("green", [0.18, 0.47, 0], [0.14, 0.04, 0.08], [0, 0, 0.25]);
+    },
+    kiwi: () => {
+      E2("kiwi", [0, 0, 0], [0.32, 0.28, 0.24]);
+      for (const z of [-1, 1]) {
+        E2("pulp", [0, 0, 0.17 * z], [0.25, 0.215, 0.09]);
+        E2("white", [0, 0, 0.235 * z], [0.085, 0.07, 0.035]);
+        for (let i = 0; i < 8; i++) {
+          const a = i * 0.785;
+          E2("eye", [Math.cos(a) * 0.135, Math.sin(a) * 0.115, 0.238 * z], [0.02, 0.02, 0.015]);
+        }
+      }
+    },
+    coconut: () => {
+      E2("coco", [0, 0, 0], [0.37, 0.35, 0.36]);
+      for (const [x, y] of [[-0.09, 0.08], [0.09, 0.08], [0, -0.07]]) E2("eye", [x, y, 0.335], [0.045, 0.045, 0.03]);
+      for (let i = 0; i < 6; i++) {
+        const a = i * 1.047 + 0.4;
+        L2("wood", [[Math.cos(a) * 0.12, 0.335, Math.sin(a) * 0.12], [Math.cos(a) * 0.3, 0.22, Math.sin(a) * 0.3]], [0.02, 0.012]);
+      }
+    },
+    grapes: () => {
+      for (const [y, n, q] of [[0.17, 5, 0.19], [-0.02, 5, 0.17], [-0.2, 3, 0.1], [-0.36, 1, 0]]) for (let i = 0; i < n; i++) {
+        const a = i / n * 6.283 + y * 5;
+        E2("grape", [Math.cos(a) * q, y, Math.sin(a) * q], 0.14);
+      }
+      L2("brown", [[0, 0.24, 0], [0.03, 0.46, 0]], [0.035, 0.03]);
+      E2("green", [0.15, 0.38, 0.02], [0.15, 0.05, 0.1], [0, 0, 0.3]);
+    },
+    bomb: () => {
+      E2("black", [0, -0.03, 0], 0.37);
+      C2("ash", [0, 0.34, 0], 0.12, 0.14, 0.12);
+      L2("wood", [[0, 0.38, 0], [0.05, 0.52, 0], [0.17, 0.58, 0]], [0.035, 0.035, 0.03]);
+      E2("orange", [0.2, 0.6, 0], 0.085);
+      E2("lemon", [0.2, 0.6, 0.05], 0.05);
+      E2("white", [-0.14, 0.12, 0.29], [0.07, 0.09, 0.03], [0, 0, 0.5]);
+    },
+    /* comodines */
+    big: () => {
+      C2("yellow", [0, 0, 0], 0.4, 0.4, 0.16, [Math.PI / 2, 0, 0]);
+      C2("beak", [0, 0, 0.06], 0.32, 0.32, 0.08, [Math.PI / 2, 0, 0]);
+      L2("white", [[-0.2, 0.09, 0.13], [-0.04, -0.12, 0.13]], [0.035, 0.035]);
+      L2("white", [[-0.04, 0.09, 0.13], [-0.2, -0.12, 0.13]], [0.035, 0.035]);
+      L2("white", [[0.04, 0.1, 0.13], [0.13, 0.16, 0.13], [0.2, 0.08, 0.13], [0.04, -0.12, 0.13]], [0.035, 0.035]);
+      L2("white", [[0.04, -0.12, 0.13], [0.21, -0.12, 0.13]], [0.035, 0.035]);
+    },
+    fast: () => {
+      C2("sky", [0, 0, 0], 0.4, 0.4, 0.16, [Math.PI / 2, 0, 0]);
+      C2("#4d74b8", [0, 0, 0.06], 0.32, 0.32, 0.08, [Math.PI / 2, 0, 0]);
+      L2("yellow", [[0.08, 0.24, 0.13], [-0.1, 0, 0.13]], [0.03, 0.06]);
+      L2("yellow", [[-0.1, 0.01, 0.13], [0.1, 0.02, 0.13]], [0.05, 0.05]);
+      L2("yellow", [[0.1, 0.02, 0.13], [-0.07, -0.24, 0.13]], [0.06, 0.02]);
+    },
+    /* ropa */
+    hat: () => {
+      C2("purple", [0, -0.22, 0], 0.42, 0.42, 0.08);
+      C2("purple", [0, 0.04, 0], 0.27, 0.24, 0.5);
+      C2("yellow", [0, -0.11, 0], 0.27, 0.27, 0.12);
+    },
+    sock: () => {
+      L2("red", [[0.1, 0.36, 0], [0.1, 0.02, 0], [0.02, -0.2, 0.02], [-0.26, -0.27, 0.04]], [0.15, 0.15, 0.17, 0.13]);
+      E2("white", [0.1, 0.36, 0], [0.18, 0.08, 0.18]);
+      E2("white", [-0.27, -0.27, 0.04], [0.13, 0.14, 0.14]);
+      C2("white", [0.1, 0.15, 0], 0.165, 0.165, 0.07);
+      E2("white", [0.12, -0.25, 0.02], [0.13, 0.12, 0.14]);
+    },
+    tshirt: () => {
+      B2("sky", [0, -0.08, 0], [0.24, 0.29, 0.11]);
+      both2((s) => B2("sky", [0.31 * s, 0.12, 0], [0.15, 0.1, 0.1], [0, 0, -0.6 * s]));
+      E2("white", [0, 0.2, 0.05], [0.12, 0.06, 0.09]);
+      E2("red", [0, -0.06, 0.11], [0.11, 0.11, 0.03]);
+    },
+    shoe: () => {
+      B2("white", [0, -0.22, 0], [0.4, 0.06, 0.18]);
+      L2("red", [[-0.22, 0.13, 0], [-0.21, -0.02, 0], [0.02, -0.08, 0], [0.25, -0.13, 0]], [0.16, 0.18, 0.17, 0.13]);
+      E2("eye", [-0.22, 0.27, 0], [0.12, 0.035, 0.11]);
+      E2("white", [0.33, -0.13, 0], [0.09, 0.09, 0.13]);
+      for (const x of [-0.06, 0.03, 0.12]) L2("white", [[x - 0.02, 0 - (x + 0.06) * 0.4, 0.13], [x + 0.03, 0.1 - (x + 0.06) * 0.4, 0.03]], [0.022, 0.022]);
+      E2("yellow", [-0.2, -0.03, 0.17], [0.06, 0.06, 0.02]);
+    },
+    dress: () => {
+      C2("pink", [0, -0.16, 0], 0.15, 0.4, 0.46);
+      B2("pink", [0, 0.19, 0], [0.16, 0.15, 0.11]);
+      both2((s) => E2("pink", [0.2 * s, 0.27, 0], [0.1, 0.09, 0.09]));
+      C2("red", [0, 0.06, 0], 0.18, 0.18, 0.07);
+      for (const [x, y] of [[-0.13, -0.12], [0.1, -0.16], [-0.02, -0.27], [0.22, -0.31], [-0.24, -0.3]]) E2("white", [x, y, 0.17 - y * 0.42], [0.035, 0.035, 0.02]);
+    },
+    glove: () => {
+      E2("orange", [0, -0.05, 0], [0.2, 0.22, 0.11]);
+      [-0.14, -0.05, 0.05, 0.14].forEach((x, i) => L2("orange", [[x, 0.06, 0], [x * 1.25, [0.31, 0.39, 0.39, 0.32][i], 0]], [0.062, 0.055]));
+      L2("orange", [[-0.14, -0.1, 0], [-0.31, 0.07, 0.02]], [0.075, 0.06]);
+      C2("white", [0, -0.28, 0], 0.17, 0.18, 0.14);
+    },
+    scarf: () => {
+      const p = [];
+      for (let i = 0; i <= 10; i++) p.push([Math.cos(i / 10 * TAU + 1.6) * 0.28, 0.17 + Math.sin(i / 10 * TAU + 1.6) * 0.13, Math.sin(i / 10 * TAU + 1.6) * -0.12]);
+      L2("red", p, [0.1, 0.1]);
+      L2("red", [[0.08, 0.06, 0.14], [0.15, -0.36, 0.14]], [0.1, 0.11]);
+      L2("red", [[-0.02, 0.06, 0.12], [-0.12, -0.24, 0.12]], [0.1, 0.1]);
+      for (const [x, y] of [[0.1, -0.08], [0.135, -0.25], [-0.075, -0.1]]) E2("yellow", [x, y, 0.15], [0.108, 0.035, 0.106]);
+      for (const x of [0.08, 0.15, 0.22]) L2("yellow", [[x, -0.38, 0.14], [x, -0.47, 0.14]], [0.022, 0.018]);
+    },
+    trousers: () => {
+      const c = "#4d74b8";
+      B2(c, [0, 0.27, 0], [0.25, 0.11, 0.14]);
+      both2((s) => {
+        L2(c, [[0.12 * s, 0.22, 0], [0.17 * s, -0.33, 0]], [0.14, 0.13]);
+        C2("#d7e2f2", [0.17 * s, -0.36, 0], 0.14, 0.14, 0.09);
+      });
+      B2("wood", [0, 0.34, 0], [0.255, 0.035, 0.145]);
+      E2("yellow", [0, 0.34, 0.15], [0.045, 0.04, 0.02]);
+    },
+    /* comida */
+    egg: () => {
+      E2("white", [0, 0, 0], [0.36, 0.3, 0.08]);
+      E2("white", [-0.17, -0.13, 0], [0.2, 0.17, 0.07]);
+      E2("white", [0.2, 0.12, 0], [0.19, 0.17, 0.07]);
+      E2("yellow", [0.02, 0.02, 0.07], [0.155, 0.155, 0.1]);
+      E2("white", [-0.03, 0.08, 0.155], [0.035, 0.03, 0.015]);
+    },
+    carrot: () => {
+      L2("orange", [[0, 0.16, 0], [0, -0.1, 0], [0.02, -0.44, 0]], [0.17, 0.13, 0.025]);
+      for (const [x, y] of [[-0.05, 0.04], [0.05, -0.1], [-0.02, -0.22]]) L2("#cf6f24", [[x - 0.05, y, 0.11 + y * 0.2], [x + 0.05, y + 0.01, 0.11 + y * 0.2]], [0.014, 0.014]);
+      for (const x of [-0.16, 0, 0.16]) L2("green", [[0, 0.26, 0], [x, 0.5 - Math.abs(x) * 0.5, 0]], [0.05, 0.04]);
+    },
+    cake: () => {
+      C2("brown", [0, -0.2, 0], 0.37, 0.37, 0.26);
+      C2("pink", [0, 0, 0], 0.375, 0.38, 0.16);
+      ring(9, (x, z) => E2("pink", [x * 0.35, -0.09, z * 0.35], [0.07, 0.1, 0.07]));
+      L2("sky", [[0, 0.05, 0], [0, 0.3, 0]], [0.035, 0.035]);
+      E2("orange", [0, 0.39, 0], [0.05, 0.075, 0.05]);
+      ring(6, (x, z) => E2("red", [x * 0.25, 0.1, z * 0.25], 0.055));
+    },
+    pizza: () => {
+      E2("wood", [0, 0, 0], [0.4, 0.4, 0.08]);
+      E2("yellow", [0, 0, 0.035], [0.33, 0.33, 0.075]);
+      for (const [x, y] of [[-0.13, 0.13], [0.14, 0.1], [0, -0.05], [-0.16, -0.12], [0.12, -0.17]]) E2("red", [x, y, 0.1], [0.07, 0.07, 0.022]);
+      for (const [x, y] of [[0, 0.2], [-0.04, -0.21], [0.23, -0.03], [-0.24, 0.02]]) E2("dgreen", [x, y, 0.09], [0.035, 0.025, 0.02]);
+    },
+    icecream: () => {
+      L2("wood", [[0, -0.02, 0], [0, -0.46, 0]], [0.19, 0.02]);
+      E2("pink", [0, 0.1, 0], [0.23, 0.2, 0.22]);
+      E2("white", [0, 0.32, 0], [0.17, 0.15, 0.16]);
+      ring(7, (x, z) => E2("pink", [x * 0.18, -0.01, z * 0.18], 0.065));
+      E2("red", [0, 0.49, 0], 0.065);
+    },
+    biscuit: () => {
+      E2("#c98f55", [0, 0, 0], [0.36, 0.36, 0.11]);
+      for (const [x, y] of [[-0.15, 0.14], [0.08, 0.2], [0.2, 0.03], [-0.02, 0], [-0.2, -0.08], [0.02, -0.2], [0.18, -0.16]]) E2("#4b2e20", [x, y, 0.1 - Math.hypot(x, y) * 0.1], [0.05, 0.045, 0.03]);
+    },
+    sandwich: () => {
+      B2("#f0d2a0", [0, 0.17, 0], [0.35, 0.08, 0.27]);
+      B2("#f0d2a0", [0, -0.18, 0], [0.35, 0.08, 0.27]);
+      B2("yellow", [0, -0.07, 0], [0.36, 0.025, 0.28]);
+      B2("pink", [0, -0.01, 0], [0.345, 0.035, 0.27]);
+      E2("red", [-0.16, 0.045, 0.16], [0.13, 0.03, 0.12]);
+      E2("red", [0.16, 0.045, 0.16], [0.13, 0.03, 0.12]);
+      for (let i = 0; i < 6; i++) E2("green", [-0.32 + i * 0.128, 0.085, 0.24], [0.085, 0.035, 0.07]);
+    },
+    tomato: () => {
+      E2("red", [0, -0.03, 0], [0.36, 0.29, 0.35]);
+      ring(5, (x, z) => L2("dgreen", [[0, 0.27, 0], [x * 0.2, 0.24, z * 0.2]], [0.045, 0.015]));
+      L2("dgreen", [[0, 0.27, 0], [0.02, 0.4, 0]], [0.04, 0.035]);
+    },
+    /* animales */
+    cat: () => {
+      beast("orange");
+      both2((s) => {
+        L2("orange", [[0.16 * s, 0.24, 0.03], [0.21 * s, 0.42, 0.03]], [0.1, 0.025]);
+        E2("white", [0.05 * s, 0.01, 0.27], [0.07, 0.055, 0.05]);
+        for (const y of [0.03, -0.02]) L2("white", [[0.12 * s, y, 0.27], [0.34 * s, y * 2, 0.22]], [0.012, 8e-3]);
+      });
+      E2("pink", [0, 0.055, 0.305], [0.035, 0.025, 0.02]);
+      L2("orange", [[0.16, -0.3, -0.1], [0.36, -0.2, -0.1], [0.36, 0.02, -0.1]], [0.055, 0.05, 0.045]);
+      for (const x of [-0.07, 0, 0.07]) E2("#c9692a", [x, 0.29, 0.14], [0.02, 0.06, 0.06]);
+    },
+    dog: () => {
+      const c = "#c1884f";
+      beast(c);
+      both2((s) => E2("brown", [0.28 * s, 0.07, 0.04], [0.08, 0.2, 0.1], [0, 0, 0.2 * s]));
+      E2("white", [0, -0.01, 0.25], [0.14, 0.1, 0.09]);
+      E2("eye", [0, 0.04, 0.335], [0.05, 0.037, 0.03]);
+      L2("red", [[0, -0.07, 0.31], [0, -0.14, 0.32]], [0.035, 0.035]);
+      E2("white", [0, -0.24, 0.12], [0.13, 0.13, 0.09]);
+    },
+    duck: () => {
+      E2("yellow", [0, -0.2, 0], [0.29, 0.21, 0.24]);
+      E2("yellow", [0, 0.14, 0.04], [0.23, 0.22, 0.21]);
+      both2((s) => {
+        E2("yellow", [0.27 * s, -0.17, 0.02], [0.08, 0.15, 0.15], [0, 0, 0.35 * s]);
+        E2("eye", [0.1 * s, 0.2, 0.225], [0.035, 0.045, 0.025]);
+        E2("beak", [0.12 * s, -0.4, 0.12], [0.1, 0.04, 0.13]);
+      });
+      E2("beak", [0, 0.09, 0.28], [0.13, 0.05, 0.11]);
+      L2("yellow", [[0, 0.33, 0], [0.06, 0.43, 0]], [0.05, 0.02]);
+    },
+    pig: () => {
+      beast("pink");
+      E2("#e07f86", [0, 0.03, 0.3], [0.12, 0.085, 0.055]);
+      both2((s) => {
+        E2("brown", [0.045 * s, 0.03, 0.35], [0.02, 0.03, 0.015]);
+        L2("pink", [[0.15 * s, 0.25, 0.05], [0.25 * s, 0.36, 0.1]], [0.08, 0.03]);
+      });
+    },
+    rabbit: () => {
+      const c = "#e6ddd2";
+      beast(c);
+      both2((s) => {
+        L2(c, [[0.09 * s, 0.25, 0], [0.13 * s, 0.52, 0]], [0.075, 0.06]);
+        L2("pink", [[0.095 * s, 0.3, 0.055], [0.125 * s, 0.48, 0.05]], [0.035, 0.03]);
+        E2("white", [0.05 * s, 0, 0.27], [0.065, 0.05, 0.04]);
+      });
+      E2("pink", [0, 0.05, 0.295], [0.035, 0.025, 0.02]);
+      B2("white", [0, -0.06, 0.28], [0.035, 0.04, 0.012]);
+    },
+    lion: () => {
+      ring(11, (x, y) => E2("#a8582a", [x * 0.27, 0.08 + y * 0.26, 0], [0.12, 0.12, 0.1]));
+      beast("yellow");
+      both2((s) => E2("white", [0.055 * s, 0, 0.26], [0.075, 0.06, 0.05]));
+      E2("brown", [0, 0.06, 0.3], [0.045, 0.03, 0.025]);
+      L2("yellow", [[0.17, -0.32, -0.1], [0.36, -0.26, -0.1]], [0.04, 0.035]);
+      E2("#a8582a", [0.4, -0.23, -0.1], 0.07);
+    },
+    elephant: () => {
+      const c = "#9db0c4";
+      both2((s) => {
+        E2(c, [0.33 * s, 0.12, -0.03], [0.17, 0.22, 0.06]);
+        E2("pink", [0.34 * s, 0.11, 0.015], [0.11, 0.155, 0.035]);
+      });
+      beast(c);
+      L2(c, [[0, 0.05, 0.24], [0, -0.13, 0.36], [0.08, -0.27, 0.4]], [0.085, 0.065, 0.05]);
+      both2((s) => L2("white", [[0.1 * s, -0.05, 0.25], [0.13 * s, -0.15, 0.32]], [0.028, 0.012]));
+    },
+    fish: () => {
+      E2("sky", [0.05, 0, 0], [0.32, 0.22, 0.13]);
+      L2("sky", [[-0.2, 0, 0], [-0.42, 0.18, 0]], [0.08, 0.05]);
+      L2("sky", [[-0.2, 0, 0], [-0.42, -0.18, 0]], [0.08, 0.05]);
+      for (const x of [-0.06, 0.08]) E2("orange", [x, 0, 0], [0.035, 0.215, 0.132]);
+      E2("orange", [0.02, 0.23, 0], [0.15, 0.07, 0.035]);
+      E2("orange", [0.02, -0.06, 0.13], [0.08, 0.05, 0.025], [0, 0, 0.5]);
+      E2("white", [0.22, 0.06, 0.09], [0.055, 0.06, 0.035]);
+      E2("eye", [0.235, 0.06, 0.12], [0.028, 0.033, 0.015]);
+      L2("red", [[0.35, -0.05, 0.04], [0.31, -0.07, 0.07]], [0.02, 0.02]);
+    },
+    /* espacio */
+    star: () => {
+      E2("yellow", [0, 0, 0], [0.2, 0.2, 0.13]);
+      for (let i = 0; i < 5; i++) {
+        const a = i / 5 * TAU + TAU / 4;
+        L2("yellow", [[0, 0, 0], [Math.cos(a) * 0.41, Math.sin(a) * 0.41, 0]], [0.17, 0.035]);
+      }
+      both2((s) => E2("eye", [0.07 * s, 0.04, 0.165], [0.027, 0.04, 0.02]));
+      L2("eye", [[-0.05, -0.05, 0.165], [0, -0.075, 0.17], [0.05, -0.05, 0.165]], [0.012, 0.012, 0.012]);
+    },
+    rocket: () => {
+      L2("white", [[0, -0.24, 0], [0, 0.04, 0], [0, 0.3, 0]], [0.16, 0.19, 0.13]);
+      L2("red", [[0, 0.27, 0], [0, 0.49, 0]], [0.14, 0.02]);
+      E2("#4d74b8", [0, 0.07, 0.165], [0.085, 0.085, 0.04]);
+      E2("sky", [0, 0.07, 0.19], [0.06, 0.06, 0.03]);
+      both2((s) => L2("red", [[0.13 * s, -0.13, 0], [0.29 * s, -0.34, 0]], [0.08, 0.05]));
+      L2("orange", [[0, -0.32, 0], [0, -0.52, 0]], [0.11, 0.02]);
+      L2("yellow", [[0, -0.32, 0.05], [0, -0.44, 0.05]], [0.07, 0.02]);
+    },
+    planet: () => {
+      E2("purple", [0, 0, 0], 0.27);
+      const p = [];
+      for (let i = 0; i <= 14; i++) {
+        const a = i / 14 * TAU;
+        p.push([Math.cos(a) * 0.43, Math.sin(a) * -0.11 + Math.cos(a) * 0.1, Math.sin(a) * 0.4]);
+      }
+      L2("yellow", p, [0.042, 0.042]);
+      E2("#a98acb", [-0.09, 0.13, 0.2], [0.09, 0.05, 0.05]);
+      E2("#a98acb", [0.12, 0.16, 0.15], [0.05, 0.035, 0.05]);
+    },
+    moon: () => {
+      const p = [];
+      for (let i = 0; i <= 8; i++) {
+        const a = 1.15 + i / 8 * 3.98;
+        p.push([0.14 + Math.cos(a) * 0.3, Math.sin(a) * 0.34, 0]);
+      }
+      L2("#f4e7ae", p, [0.02, 0.1, 0.155, 0.17, 0.155, 0.1, 0.02]);
+      for (const [x, y] of [[-0.17, 0.1], [-0.13, -0.12], [-0.2, -0.03]]) E2("#d9c98b", [x, y, 0.15], [0.035, 0.035, 0.02]);
+    },
+    alien: () => {
+      E2("lime", [0, -0.29, 0], [0.16, 0.16, 0.13]);
+      E2("lime", [0, 0.08, 0], [0.29, 0.27, 0.22]);
+      both2((s) => {
+        E2("eye", [0.12 * s, 0.09, 0.18], [0.075, 0.11, 0.05], [0, 0, 0.35 * s]);
+        E2("white", [0.1 * s, 0.14, 0.225], [0.022, 0.027, 0.012]);
+        L2("lime", [[0.1 * s, 0.3, 0], [0.17 * s, 0.44, 0]], [0.03, 0.025]);
+        E2("red", [0.18 * s, 0.48, 0], 0.055);
+        L2("lime", [[0.12 * s, -0.25, 0.02], [0.3 * s, -0.17, 0.06]], [0.05, 0.045]);
+        E2("lime", [0.09 * s, -0.43, 0.05], [0.08, 0.05, 0.1]);
+      });
+      L2("dgreen", [[-0.05, -0.08, 0.205], [0, -0.1, 0.21], [0.05, -0.08, 0.205]], [0.014, 0.014, 0.014]);
+    },
+    astronaut: () => {
+      B2("white", [0, -0.24, 0], [0.19, 0.17, 0.13]);
+      E2("white", [0, 0.13, 0], [0.29, 0.28, 0.26]);
+      E2("#27406b", [0, 0.13, 0.11], [0.21, 0.18, 0.17]);
+      E2("sky", [-0.08, 0.2, 0.265], [0.05, 0.03, 0.015], [0, 0, 0.5]);
+      both2((s) => {
+        L2("white", [[0.17 * s, -0.16, 0], [0.33 * s, -0.24, 0.06]], [0.08, 0.07]);
+        E2("red", [0.35 * s, -0.25, 0.07], 0.065);
+        L2("white", [[0.1 * s, -0.36, 0], [0.11 * s, -0.45, 0.02]], [0.085, 0.08]);
+      });
+      B2("sky", [0, -0.23, 0.13], [0.09, 0.06, 0.02]);
+      for (const x of [-0.04, 0.04]) E2("red", [x, -0.23, 0.155], [0.022, 0.022, 0.012]);
+    },
+    comet: () => {
+      L2("sky", [[0.18, -0.16, 0], [-0.4, 0.3, 0]], [0.15, 0.02]);
+      L2("white", [[0.16, -0.1, 0.04], [-0.24, 0.36, 0.02]], [0.09, 0.015]);
+      L2("white", [[0.12, -0.2, 0.04], [-0.4, 0.12, 0.02]], [0.09, 0.015]);
+      E2("orange", [0.19, -0.18, 0.03], [0.2, 0.2, 0.19]);
+      E2("yellow", [0.22, -0.2, 0.1], [0.13, 0.13, 0.14]);
+    },
+    satellite: () => {
+      B2("tray", [0, 0, 0], [0.13, 0.19, 0.13]);
+      both2((s) => {
+        L2("ash", [[0.12 * s, 0, 0], [0.2 * s, 0, 0]], [0.025, 0.025]);
+        B2("#4d74b8", [0.32 * s, 0, 0], [0.13, 0.16, 0.025]);
+        for (const y of [-0.055, 0.055]) L2("sky", [[0.21 * s, y, 0.025], [0.43 * s, y, 0.025]], [0.01, 0.01]);
+        L2("sky", [[0.32 * s, -0.14, 0.025], [0.32 * s, 0.14, 0.025]], [0.01, 0.01]);
+      });
+      L2("ash", [[0, 0.18, 0], [0, 0.32, 0]], [0.025, 0.02]);
+      E2("red", [0, 0.35, 0], 0.05);
+      C2("yellow", [0, -0.24, 0], 0.07, 0.17, 0.09);
+      E2("orange", [0, 0.04, 0.13], [0.06, 0.06, 0.025]);
+    }
+  };
+};
+
+// comun/monsters.js
+var monsters = ({ E: E2, B: B2, C: C2, L: L2, P }) => {
+  const both3 = (f) => {
+    f(-1);
+    f(1);
+  };
+  return {
+    peludo: () => {
+      const fur = ["#c2418f", "#a93280", "#d65aa3"];
+      E2("#a93280", [0, 0.66, 0], [0.5, 0.5, 0.46]);
+      for (let i = 0; i < 230; i++) {
+        const y = 1 - 2 * (i + 0.5) / 230, r = Math.sqrt(1 - y * y), a = i * 2.39996, x = Math.cos(a) * r, z = Math.sin(a) * r;
+        if (z > 0.3 && Math.abs(x) < 0.72 && y < 0.62 && y > -0.62) continue;
+        P(fur[i % 3], [x * 0.46, 0.66 + y * 0.46, z * 0.42], 0.085, 0.24, [x, y - 0.35, z], 5);
+      }
+      E2("eye", [0, 0.47, 0.36], [0.33, 0.2, 0.14]);
+      E2("red", [0.02, 0.37, 0.43], [0.19, 0.08, 0.08]);
+      for (const [x, y, d] of [[-0.2, 0.62, -1], [-0.03, 0.65, -1], [0.17, 0.63, -1], [-0.13, 0.3, 1], [0.12, 0.3, 1]]) P("white", [x, y, 0.45], 0.055, 0.13, [0, d, 0.1]);
+      E2("white", [-0.17, 0.86, 0.36], [0.17, 0.18, 0.13]);
+      E2("eye", [-0.14, 0.85, 0.475], [0.07, 0.08, 0.04]);
+      E2("white", [0.2, 0.83, 0.38], [0.12, 0.13, 0.1]);
+      E2("eye", [0.215, 0.82, 0.47], [0.05, 0.06, 0.03]);
+      both3((s) => {
+        L2("yellow", [[0.24 * s, 1.08, 0], [0.36 * s, 1.27, 0], [0.31 * s, 1.42, 0]], [0.09, 0.07, 0.02]);
+        E2("orange", [0.24 * s, 0.1, 0.16], [0.2, 0.1, 0.26]);
+        L2("#c2418f", [[0.46 * s, 0.62, 0.05], [0.68 * s, 0.5, 0.22], [0.7 * s, 0.66, 0.34]], [0.09, 0.075, 0.07]);
+      });
+    },
+    cocodrilo: () => {
+      const g = "#5fae57", b = "#dfe6a4";
+      E2(g, [-0.3, 0.5, 0], [0.5, 0.34, 0.33]);
+      E2(b, [-0.27, 0.4, 0], [0.42, 0.29, 0.29]);
+      L2(g, [[-0.62, 0.5, 0], [-1, 0.36, -0.04], [-1.32, 0.5, 0], [-1.42, 0.72, 0]], [0.23, 0.16, 0.09, 0.03]);
+      L2(g, [[0.05, 0.72, 0], [0.36, 0.92, 0], [0.78, 0.98, 0], [1.02, 0.95, 0]], [0.29, 0.27, 0.19, 0.14]);
+      L2(b, [[0.05, 0.5, 0], [0.4, 0.42, 0], [0.84, 0.34, 0]], [0.24, 0.19, 0.12]);
+      L2("red", [[0.1, 0.64, 0], [0.45, 0.66, 0], [0.72, 0.56, 0]], [0.2, 0.15, 0.06]);
+      both3((s) => {
+        for (let i = 0; i < 4; i++) {
+          P("white", [0.5 + i * 0.15, 0.82 + i * 0.012, 0.16 * s * (1 - i * 0.1)], 0.045, 0.13, [0, -1, 0.2 * s]);
+          if (i < 3) P("white", [0.45 + i * 0.15, 0.5 - i * 0.035, 0.12 * s], 0.04, 0.11, [0, 1, 0.1 * s]);
+        }
+        E2(g, [0.2, 1.12, 0.17 * s], [0.16, 0.17, 0.14]);
+        E2("white", [0.25, 1.16, 0.2 * s], [0.13, 0.14, 0.13]);
+        E2("eye", [0.32, 1.16, 0.27 * s], [0.06, 0.08, 0.05]);
+        E2("dgreen", [0.99, 1.06, 0.07 * s], [0.04, 0.03, 0.03]);
+        for (const x of [-0.55, 0.02]) {
+          L2(g, [[x, 0.34, 0.22 * s], [x + 0.03, 0.12, 0.27 * s]], [0.13, 0.11]);
+          E2(g, [x + 0.1, 0.08, 0.29 * s], [0.18, 0.08, 0.13]);
+        }
+      });
+      for (let i = 0; i < 7; i++) P("orange", [-1.12 + i * 0.185, [0.44, 0.56, 0.76, 0.83, 0.85, 0.86, 0.95][i] - 0.04, 0], 0.08, 0.2, [-0.35, 1, 0]);
+    },
+    moco: () => {
+      const t = "#3fb8ae", d = "#2f978f";
+      E2(t, [0, 0.08, 0], [0.72, 0.09, 0.55]);
+      E2(t, [0, 0.42, 0], [0.52, 0.46, 0.44]);
+      E2(t, [-0.04, 0.74, 0], [0.38, 0.28, 0.33]);
+      both3((s) => {
+        E2(t, [0.5 * s, 0.1, 0.2], [0.24, 0.1, 0.2]);
+        L2(t, [[0.36 * s, 0.55, 0.1], [0.5 * s, 0.26, 0.16], [0.52 * s, 0.1, 0.16]], [0.13, 0.09, 0.11]);
+      });
+      [[-0.27, 1.28, 0.02, 0.14], [0.03, 1.46, 0, 0.17], [0.31, 1.22, 0.04, 0.125]].forEach(([x, y, z, r]) => {
+        L2(t, [[x * 0.5, 0.86, 0], [x * 0.8, 1.05, z], [x, y - 0.05, z]], [0.1, 0.065, 0.06]);
+        E2("white", [x, y, z + 0.03], r);
+        E2("eye", [x + 0.02, y - 0.01, z + 0.03 + r * 0.8], [r * 0.45, r * 0.52, r * 0.3]);
+      });
+      E2("eye", [0, 0.45, 0.33], [0.37, 0.23, 0.15]);
+      E2("pink", [0.03, 0.33, 0.41], [0.22, 0.09, 0.09]);
+      L2("pink", [[0.05, 0.34, 0.44], [0.09, 0.2, 0.54], [0.12, 0.12, 0.55]], [0.09, 0.085, 0.07]);
+      P("white", [-0.16, 0.66, 0.41], 0.07, 0.15, [0, -1, 0.1]);
+      P("white", [0.18, 0.65, 0.41], 0.05, 0.11, [0, -1, 0.1]);
+      for (const [x, y, z, r] of [[-0.33, 0.74, 0.25, 0.06], [0.3, 0.8, 0.2, 0.05], [-0.45, 0.4, 0.22, 0.05], [0.44, 0.52, 0.2, 0.06], [0.05, 0.92, 0.29, 0.05]]) E2(d, [x, y, z], r);
+    }
+  };
+};
+
+// puente2/data.js
+var LEVELS = [
+  { left: [1, 5], near: false, count: true, two: false },
+  { left: [2, 7], near: false, count: true, two: false },
+  { left: [2, 8], near: true, count: true, two: false },
+  { left: [2, 8], near: true, count: false, two: false },
+  { left: [2, 8], near: true, count: true, two: true }
+];
+var GOALS = ["5", "10", "20"];
+var MAX = [5, 10, 20];
+var WHO = ["El conejo", "El pato", "Por turnos"];
+var levelFor = (n) => n <= 5 ? LEVELS[n - 1] : { left: [2, 9], near: true, count: false, two: Math.random() < 0.5 };
+function orders(n, choice2) {
+  const out = [], seen = /* @__PURE__ */ new Set(), max = MAX[choice2.goal];
+  for (let tries = 0; out.length < 5; tries++) {
+    const level = { ...levelFor(n) }, i = out.length, goal = n > 5 && max > 5 ? int(max - (max > 10 ? 5 : 3), max) : max, base2 = max > 10 ? 10 : 0, span = goal - base2;
+    if (span < 5) level.two = false;
+    const first = choice2.who === 2 ? i % 2 : choice2.who;
+    let offer;
+    if (level.two) offer = shuffle([1, 2, 3, 4].filter((v) => v < span - 2)).slice(0, 4);
+    else {
+      const lo = Math.max(1, Math.min(level.left[0], span - 3)), hi = Math.min(9, span - 1, Math.max(lo + 2, level.left[1])), all = [];
+      for (let v = lo; v <= hi; v++) all.push(span - v);
+      offer = shuffle(all).slice(0, 3);
+    }
+    if (offer.length < 2) continue;
+    const key = goal + ":" + [...offer].sort().join();
+    if (seen.has(key) && tries < 40) continue;
+    seen.add(key);
+    out.push({ goal, base: base2, first, offer, level });
+  }
+  return out;
+}
+function answers(need, near2) {
+  const far = near2 ? [[-1, 1], [1, 2], [-2, -1]] : [[-2, 2], [2, 4], [-1, 2], [-3, -1], [1, 3]], ok = far.filter((p) => p.every((d) => need + d >= 1 && need + d <= 9));
+  return shuffle([need, ...pick(ok.length ? ok : [[1, 2]]).map((d) => need + d)]);
+}
+var NAMES = ["Duck", "Rabbit"];
+var plus = (list) => list.map((v) => NUM[v]).join(" plus ");
+var SAY = {
+  start: (o, left2) => o.level.two ? left2 > 1 ? `${NAMES[o.first]}, put down two planks!` : "One more plank!" : `${NAMES[o.first]}, put down a plank!`,
+  ask: (o, all) => `${NAMES[1 - o.first]}! ${cap(plus(all))} plus what makes ${NUM[o.goal]}?`,
+  short: (all, sum) => `Too short! ${cap(plus(all))} is ${NUM[sum] ?? sum}!`,
+  long: (all, sum) => `Too long! ${cap(plus(all))} is ${NUM[sum] ?? sum}!`,
+  win: (o, all) => `${cap(plus(all))} makes ${NUM[o.goal]}! Well done, both of you!`
+};
+
+// puente2/view.js
+scene.background = new T2.Color("#bfe6ee");
+sun.position.set(-7, 16, 14);
+var made = {};
+var model = recipes({ E, B, C, L });
+var geoOf = (k) => made[k] ??= shape(() => slim(model[k]));
+var Y = 4.35;
+var WATER = 1.75;
+var TILT = 1.02;
+var flat2 = (m) => {
+  m.castShadow = false;
+  return m;
+};
+{
+  const m = new T2.Mesh(new T2.PlaneGeometry(90, 30), new T2.MeshStandardMaterial({ color: "#5fb0d8", roughness: 0.35, bumpMap: bump, bumpScale: 3 }));
+  m.rotation.x = -H;
+  m.position.set(0, WATER, -11.7);
+  m.receiveShadow = true;
+  scene.add(m);
+}
+flat2(put(() => B("#8cc47a", [0, 0, 0], [40, 8, 0.4]), scene, 0, -6.3, 3));
+var clouds = [[-2.2, 10.2, 0.93], [1.9, 9, 0.75], [3.6, 11.4, 0.75], [9, 9.6, 1], [-8, 9.2, 0.8]].map(([x, y, s]) => flat2(put(() => {
+  E("white", [0, 0, 0], [0.9, 0.5, 0.4]);
+  E("white", [-0.8, -0.1, 0], [0.6, 0.36, 0.35]);
+  E("white", [0.8, -0.12, 0], [0.65, 0.38, 0.35]);
+}, scene, x, y, -14, s)));
+flat2(put(() => {
+  E("#7ab56c", [-9, 0, 0], [9, 5, 2]);
+  E("#8cc47a", [5, 0, 1], [11, 4.2, 2]);
+  E("#7ab56c", [19, 0, 0], [10, 4.8, 2]);
+  E("#8cc47a", [-20, 0, 1], [9, 4, 2]);
+}, scene, 0, 3.2, -17));
+var cliff = (s) => put(() => {
+  B("#c79a6b", [s * 3.8, -1.6, 0], [3.8, 1.75, 1.5]);
+  B("#8cc47a", [s * 3.8, 0.12, 0], [3.86, 0.2, 1.56]);
+  for (const [a, b] of [[-0.7, -0.8], [0.2, -1.5], [0.8, -0.6], [-0.3, -2.2]]) E("#a87c50", [s * 1.6 + a, b, 1.48], [0.26, 0.17, 0.06]);
+}, scene, 0, Y - 0.33, 0);
+var banks = [cliff(-1), cliff(1)];
+var tree = put(() => {
+  C("brown", [0, 0.45, 0], 0.12, 0.16, 0.9);
+  E("green", [0, 1.35, 0], [0.6, 0.7, 0.6]);
+}, scene, 0, Y, -1.1, 1.35);
+var cake = add(geoOf("cake"), scene);
+cake.scale.setScalar(0.01);
+var croc = put(() => monsters({ E, B, C, L, P: spike }).cocodrilo(), scene, 0.55, 1.25, 0.8, 1.15);
+var dropGeo = ["#8fd0ee", "white"].map((c) => shape(() => slim(() => E(c, [0, 0, 0], 0.13))));
+var sides = [["duck", "cat", "#4d74b8", "#6f9fd8", 1], ["rabbit", "dog", "#e0762a", "orange", -1]].map(([a, b, edge, tone2, dir], i) => {
+  const box = new T2.Group();
+  scene.add(box);
+  const tray = put(() => {
+    B(edge, [0, 0, 0], [2.92, 1.66, 0.2]);
+    B("white", [0, 0, 0.12], [2.72, 1.46, 0.14]);
+  }, box);
+  tray.rotation.x = -0.12;
+  const badge2 = add(geoOf(a), box, -dir * 2.45, 1.98, 0.1);
+  badge2.scale.setScalar(0.78);
+  badge2.rotation.y = dir * 0.4;
+  return { i, dir, tone: tone2, box, badge: badge2, dark: false, pieces: [], laid: [], crew: [a, b].map((k, j) => {
+    const m = add(geoOf(k), scene);
+    m.j = j;
+    m.side = i;
+    return m;
+  }), at: new T2.Vector3(), size: 1, up: 0 };
+});
+var crew = sides.flatMap((s) => s.crew);
+var DEEP = 0.62;
+var U = 0.47;
+var half = 2.2;
+var mode2 = "uno";
+var BIG = 1.02;
+var turn = 0;
+var stage = "idle";
+var geos = [];
+var ghost = null;
+var mark = null;
+var meet = 0;
+var drags = /* @__PURE__ */ new Map();
+var veil = new T2.MeshStandardMaterial({ color: "#fffaf0", transparent: true, opacity: 0.42, depthWrite: false });
+var plankGeo = (n, c, count, dir, h = 0.15) => {
+  const g = shape(() => {
+    if (!count) return B(c, [dir * U * n / 2, 0, 0], [U * n / 2 - 0.01, h, DEEP]);
+    for (let i = 0; i < n; i++) {
+      B(c, [dir * U * (i + 0.5), 0, 0], [U * 0.485, h, DEEP]);
+      if (h === 0.15) E("white", [dir * U * (i + 0.5), 0.15, -0.26], [Math.min(0.075, U * 0.2), 0.035, 0.075]);
+    }
+  });
+  geos.push(g);
+  return g;
+};
+function makePlank(n, c, count, dir, parent = scene) {
+  const g = new T2.Group();
+  parent.add(g);
+  add(plankGeo(n, c, count, dir), g);
+  return { n, g, dir, tag: label(n, 0.6, "#fffaf0", g), tilt: 0 };
+}
+var length = (s) => s.laid.reduce((a, p) => a + p.n, 0);
+var total = () => length(sides[0]) + length(sides[1]);
+var tip = (s) => -s.dir * (half - length(s) * U);
+function river(goal) {
+  const wide = mode2 === "bajo" ? 7 : 4.4;
+  U = Math.min(mode2 === "bajo" ? 1 : 0.62, wide / goal);
+  half = goal * U / 2;
+  DEEP = goal > 12 && mode2 !== "bajo" ? 0.42 : 0.62;
+  BIG = mode2 === "bajo" ? 1.3 : 1.02;
+  banks[0].position.x = -half - 0.02;
+  banks[1].position.x = half + 0.02;
+  tree.position.x = half + (mode2 === "bajo" ? 2.7 : 1.15);
+}
+var FOOT = () => Y + 0.62 * BIG / 1.02;
+var home = (m) => new T2.Vector3(-sides[m.side].dir * (half + 0.42 * BIG + m.j * (mode2 === "uno" ? 0.46 : 0.62) * BIG), FOOT(), 0.25 - m.j * 0.6);
+var line = () => crew.forEach((m) => {
+  m.riding = false;
+  m.position.copy(home(m));
+  m.rotation.set(0, sides[m.side].dir * 0.9, 0);
+  m.scale.setScalar(BIG);
+});
+var facts = () => {
+  const o = S.order, f = sides[o.first], c = sides[1 - o.first];
+  return [...f.laid.map((p) => p.n), ...c.laid.map((p) => p.n)];
+};
+function deal(s, list) {
+  s.pieces.forEach(drop);
+  const max = Math.max(...list), four = list.length > 3, k = Math.min((four ? 1.2 : 0.8) / (1.72 * DEEP), (four ? 2.4 : 5) / (max * U));
+  s.pieces = list.map((n, i) => {
+    const p = makePlank(n, s.tone, S.order.level.count, s.dir, s.box), w = n * U * k, col = i % 2, x = four ? (col ? 1.2 : -1.2) - w / 2 : -max * U * k / 2;
+    p.side = s;
+    p.size = k;
+    p.home = new T2.Vector3(s.dir > 0 ? x : x + w, four ? 0.74 - (i >> 1) * 1.4 : 1.02 - i * 0.97, 0.5);
+    p.g.position.copy(p.home).add(new T2.Vector3(0, -3, 0));
+    p.g.rotation.x = p.tilt = TILT;
+    p.g.scale.setScalar(0.01);
+    after(0.15 + i * 0.12, () => {
+      rest(p);
+      sfx.pop();
+    });
+    return p;
+  });
+}
+var drop = (p) => {
+  p.tag.drop();
+  p.g.removeFromParent();
+};
+var rest = (p, quick) => {
+  if (p.g.parent !== p.side.box) p.side.box.attach(p.g);
+  p.on = false;
+  p.lift = 0;
+  p.tilt = TILT;
+  hop(p.g, p.home, { d: quick ? 0.3 : 0.5, up: quick ? 0 : 0.5, size: p.size });
+};
+function show(o) {
+  clear2();
+  river(o.goal);
+  line();
+  const f = sides[o.first], c = sides[1 - o.first];
+  if (o.base) {
+    const p = makePlank(o.base, "#8d8a99", o.level.count, f.dir);
+    p.fixed = true;
+    p.g.position.set(-f.dir * half, Y, 0);
+    f.laid = [p];
+  }
+  turn = o.first;
+  stage = "start";
+  deal(f, o.offer);
+  ghosts();
+  after(0.7, () => {
+    S.phase = "play";
+    ask();
+  });
+}
+var left = () => {
+  const f = sides[S.order.first];
+  return (S.order.level.two ? 2 : 1) - f.laid.filter((p) => !p.fixed).length;
+};
+function ghosts() {
+  ghost?.removeFromParent();
+  mark?.drop();
+  ghost = mark = null;
+  const n = S.order.goal - total();
+  if (n < 1) return;
+  const x = tip(sides[0]);
+  ghost = new T2.Mesh(plankGeo(n, "white", S.order.level.count, 1, 0.14), veil);
+  ghost.position.set(x, Y, 0);
+  scene.add(ghost);
+  mark = label("?", 0.74 * (mode2 === "bajo" ? 1.3 : 1), "#dd4a42", scene, x + n * U / 2, Y + 0.02, 0.74);
+}
+function place(p) {
+  const s = p.side, o = S.order;
+  S.phase = "busy";
+  p.on = true;
+  p.tilt = 0;
+  if (ghost) ghost.visible = mark.visible = false;
+  if (p.g.parent !== scene) scene.attach(p.g);
+  sfx.hop();
+  hop(p.g, new T2.Vector3(tip(s), Y, 0), { d: 0.5, up: 0.9, size: 1, end: () => {
+    sfx.knock();
+    s.pieces = s.pieces.filter((q) => q !== p);
+    s.laid.push(p);
+    const sum = total();
+    if (stage === "start") {
+      ghosts();
+      if (left() > 0) {
+        S.phase = "play";
+        return ask();
+      }
+      stage = "end";
+      turn = 1 - o.first;
+      sfx.turn();
+      s.pieces.forEach((q) => hop(q.g, q.home.clone().add(new T2.Vector3(0, -3.5, 0)), { d: 0.35, up: 0, size: 0.01 }));
+      deal(sides[turn], answers(o.goal - sum, o.level.near));
+      return after(0.7, () => {
+        S.phase = "play";
+        ask();
+      });
+    }
+    sum === o.goal ? win() : fail(p, sum);
+  } });
+}
+function win() {
+  const o = S.order, all = facts(), step = Math.min(0.24, 2.2 / o.goal), run = step * o.goal;
+  for (let i = o.base + 1; i <= o.goal; i++) after((i - 0.5) * step, () => {
+    pop(i, new T2.Vector3(-half + (i - 0.5) * U, Y + 1.7 * BIG, 0.3));
+    sfx.tick();
+  });
+  meet = 1;
+  cake.position.set(0, Y + 0.16, 0.15);
+  for (const m of crew) {
+    const d = sides[m.side].dir, end = -d * (0.75 + m.j * 0.75) * BIG, from = -d * half, steps = 4;
+    let k = 0;
+    const go = () => {
+      k++;
+      hop(m, new T2.Vector3(near(from, end, k / steps), Y + 0.15 + FOOT() - Y, 0.1 - m.j * 0.1), { d: run / steps, up: 0.45, size: BIG, end: k < steps ? go : null });
+    };
+    after(m.j * 0.35, go);
+  }
+  after(run + 0.1, () => {
+    sfx.pop();
+    meet = 2;
+  });
+  solve({ small: "Together!", big: `${all.join(" + ")} = ${o.goal}`, say: SAY.win(o, all) }, run + 1.8);
+}
+function fail(p, sum) {
+  const o = S.order, s = p.side, d = s.dir, long = sum > o.goal, m = s.crew[0], all = facts();
+  m.rotation.y = d * 1.1;
+  bubble(long ? "Too long!" : "Too short!", `${all.join(" + ")} = ${sum}`);
+  if (long) p.lift = d * 0.32;
+  const edge = long ? -d * (half - (length(s) - p.n) * U) + d * 0.3 : tip(s) - d * 0.2, lim = half - 0.75, fall = Math.max(-lim, Math.min(lim, edge + d * 0.75)), from = -d * half;
+  let k = 0;
+  const walk = () => {
+    k++;
+    hop(m, new T2.Vector3(near(from, edge, k / 3), Y + 0.15 + FOOT() - Y, 0.1), { d: 0.24, up: 0.4, end: k < 3 ? walk : () => after(0.12, dive) });
+  };
+  after(0.35, walk);
+  const dive = () => {
+    sfx.no();
+    say((long ? SAY.long : SAY.short)(all, sum), 4, true);
+    hop(m, new T2.Vector3(fall, WATER + 0.1, 0.9), { d: 0.75, up: long ? 1.5 : 0.9, spin: -d, end: () => {
+      sfx.splash();
+      burst(dropGeo, fall, WATER + 0.3, 1.2, 12, 1.5);
+      croc.go = { x: fall - 0.35, then: () => hop(m, () => ride(), { d: 0.3, up: 0.5, end: () => {
+        m.riding = true;
+        croc.go = { x: -d * (half - 0.75) - 0.35, then: () => {
+          m.riding = false;
+          hop(m, home(m), { d: 0.65, up: 1.4, size: BIG, end: again });
+        } };
+      } }) };
+    } });
+  };
+  const again = () => {
+    m.rotation.y = d * 0.9;
+    s.laid = s.laid.filter((q) => q !== p);
+    s.pieces.push(p);
+    rest(p);
+    after(0.5, () => {
+      ghosts();
+      const wait = () => S.talk.level ? after(0.2, wait) : (S.phase = "play", ask());
+      wait();
+    });
+  };
+}
+var nose = new T2.Vector3();
+var ride = () => nose.set(croc.position.x + 0.35, croc.position.y + 1.55, croc.position.z + 0.3);
+function clear2() {
+  for (const s of sides) {
+    [...s.pieces, ...s.laid].forEach(drop);
+    s.pieces = [];
+    s.laid = [];
+  }
+  drags.clear();
+  ghost?.removeFromParent();
+  mark?.drop();
+  ghost = mark = null;
+  geos.forEach((g) => g.dispose());
+  geos = [];
+  croc.go = null;
+  meet = 0;
+  cake.scale.setScalar(0.01);
+}
+var spot2 = new T2.Vector3();
+var where = (p) => p.side.box.localToWorld(spot2.copy(p.home));
+var under = (x, y) => {
+  let best = null, d0 = 0.75;
+  for (const p of sides[turn].pieces) {
+    if (p.on) continue;
+    const s = p.side.box.scale.x, a = where(p), q = onPlane(x, y, a.z);
+    if (!q) continue;
+    const w = p.n * U * p.size * s, x0 = p.dir > 0 ? a.x : a.x - w, d = Math.hypot(Math.max(x0 - q.x, 0, q.x - x0 - w), Math.max(0, Math.abs(q.y - a.y) - 0.45 * p.size * s)) / s + Math.abs(q.y - a.y) * 0.1;
+    if (d < d0) {
+      d0 = d;
+      best = p;
+    }
+  }
+  return best;
+};
+var down = (x, y, id) => {
+  if (S.phase !== "play" || drags.size) return;
+  const p = under(x, y);
+  if (!p) return;
+  const a = where(p).clone(), q = onPlane(x, y, a.z + 0.5).clone();
+  drags.set(id, { p, x, y, a, dx: a.x - q.x, dy: a.y - q.y, moved: false });
+  sfx.pop();
+};
+var move = (x, y, id) => {
+  const d = drags.get(id);
+  if (!d || !d.moved && Math.hypot(x - d.x, y - d.y) < 9) return;
+  if (!d.moved) {
+    d.moved = true;
+    scene.attach(d.p.g);
+  }
+  const q = onPlane(x, y, d.a.z + 0.5);
+  if (!q) return;
+  const v = new T2.Vector3(q.x + d.dx, q.y + d.dy, d.a.z + 0.5);
+  hop(d.p.g, v, { d: 0.03, up: 0 });
+  d.far = v.distanceTo(d.a);
+};
+var up = (x, y, lost, id) => {
+  const d = drags.get(id);
+  if (!d) return;
+  drags.delete(id);
+  if (lost || S.phase !== "play" || d.moved && d.far < 1.3 * d.p.side.box.scale.x) return rest(d.p, true);
+  place(d.p);
+};
+self.puente2 = Object.defineProperties(launch({
+  key: "puente2",
+  many: true,
+  options: { goal: GOALS, who: WHO },
+  first: { goal: 1 },
+  orders,
+  show,
+  confetti: [5, 8, 1, 0],
+  down,
+  move,
+  up,
+  about: (c) => [`hasta ${MAX[c.goal]}`],
+  ask: (o) => {
+    const all = facts(), eq = ` = ${o.goal}`;
+    return stage === "start" ? { small: `${NAMES[o.first]}, your turn!`, big: [...all, ...Array(left() + 1).fill("?")].join(" + ") + eq, say: SAY.start(o, left()) } : { small: `${NAMES[1 - o.first]}, your turn!`, big: [...all, "?"].join(" + ") + eq, say: SAY.ask(o, all) };
+  },
+  key_: (k) => {
+    const p = sides[turn].pieces[+k - 1];
+    if (p && !p.on && S.phase === "play") place(p);
+  },
+  clear: clear2,
+  idle(c) {
+    const goal = MAX[c.goal];
+    river(goal);
+    line();
+    const n = Math.round(goal * 0.4);
+    sides.forEach((s, i) => {
+      const p = makePlank(i ? goal - n : n, i ? "orange" : "#4d74b8", true, s.dir);
+      p.g.position.set(-s.dir * half, Y, 0);
+      s.laid = [p];
+      s.crew.forEach((m) => {
+        m.position.set(-s.dir * (0.55 + m.j * 0.95) * BIG, Y + 0.15 + FOOT() - Y, 0.1);
+      });
+    });
+  },
+  view(aspect, running, w, h) {
+    camera.fov = 28;
+    const tan = Math.tan(14 * Math.PI / 180), was = mode2;
+    mode2 = aspect < 1 ? "uno" : aspect < 1.75 ? "bajo" : "lados";
+    if (mode2 === "uno") {
+      sides.forEach((s) => {
+        s.at.set(0, 0.3, 3.4);
+        s.size = 1;
+      });
+      const d = 27 * Math.max(1, 0.5 / aspect);
+      camera.position.set(0, 6.6, d);
+      camera.lookAt(0, running ? 2.55 : 3.5, 0);
+      if (!running) camera.setViewOffset(w, h, 0, h * 0.16, w, h);
+    } else if (mode2 === "bajo") {
+      sides.forEach((s) => {
+        s.at.set(-s.dir * 3.75, -0.25, 3.4);
+        s.size = 1.15;
+      });
+      const d = 26.5 * Math.max(1, 1.36 / aspect);
+      camera.position.set(0, 6.4, d);
+      camera.lookAt(0, running ? 2.45 : 2.6, 0);
+    } else {
+      sides.forEach((s) => {
+        s.at.set(-s.dir * 5.55, 3.75, 3.4);
+        s.size = 0.64;
+      });
+      const d = Math.max(7.4 / 2 / tan, 15 / 2 / (tan * aspect) + 3.4);
+      camera.position.set(0, running ? 6.6 : 6.8, running ? d : 27);
+      camera.lookAt(0, running ? 4.6 : 3.4, 0);
+    }
+    for (const s of sides) s.box.visible = running;
+    if (was !== mode2 && running && S.order?.goal && S.phase !== "end") {
+      const g = S.index;
+      clear2();
+      after(0, () => {
+      });
+      S.index = g;
+      show(S.order);
+    }
+  },
+  frame(dt, clock, running) {
+    const k = Math.min(1, dt * 9), s = calm ? 0 : 1;
+    for (const q of sides) {
+      const on = running && q.i === turn && S.phase !== "won" && S.phase !== "end";
+      q.up = near(q.up, +on, k * 0.7);
+      const e = mode2 === "uno" ? q.i === turn && running ? 0 : -7 : (q.up - 1) * 0.25;
+      q.y = near(q.y ?? e, e, k * 0.7);
+      q.box.position.set(q.at.x, q.at.y + q.y, q.at.z + q.up * 0.2);
+      q.box.scale.setScalar(q.size * (mode2 === "uno" ? 1 : 0.9 + q.up * 0.1));
+      q.badge.position.y = 1.98 + Math.abs(Math.sin(clock * 5)) * 0.22 * q.up * s;
+      for (const p of [...q.pieces, ...q.laid]) {
+        p.g.rotation.x = near(p.g.rotation.x, p.tilt, k);
+        const u = p.g.rotation.x / TILT, r = p.lift ?? 0;
+        if (still(p.g)) p.g.rotation.z = near(p.g.rotation.z, r + (r ? Math.sin(clock * 11) * 0.03 : 0), k);
+        p.tag.position.set(p.dir * p.n * U / 2, near(0.01, 0.36, u), near(DEEP + 0.06, 0.16, u));
+        p.tag.rotation.x = -p.g.rotation.x;
+      }
+    }
+    veil.opacity = 0.4 + Math.sin(clock * 3) * 0.08 * s;
+    if (mark) mark.scale.setScalar(1 + Math.sin(clock * 4) * 0.08 * s);
+    cake.scale.setScalar(near(cake.scale.x, meet === 2 ? 0.85 * BIG : 0.01, k));
+    let to = Math.sin(clock * 0.35) * Math.min(1.6, half * 0.5), v = 1;
+    if (croc.go) {
+      to = croc.go.x;
+      v = 3.4 * (mode2 === "bajo" ? 1.5 : 1);
+    }
+    const gap = to - croc.position.x;
+    croc.position.x += Math.sign(gap) * Math.min(Math.abs(gap), dt * v);
+    croc.position.y = 1.25 + Math.sin(clock * 1.7) * 0.06 * s;
+    croc.rotation.y = near(croc.rotation.y, croc.go && gap < -0.05 ? -0.95 : -0.45, k * 0.5);
+    croc.rotation.z = Math.sin(clock * 1.3) * 0.03 * s;
+    if (croc.go && Math.abs(gap) < 0.04) {
+      const f = croc.go.then;
+      croc.go = null;
+      f?.();
+    }
+    for (const m of crew) {
+      if (m.riding) {
+        m.position.copy(ride());
+        m.rotation.z = Math.sin(clock * 8) * 0.08;
+      } else if (still(m) && s) {
+        m.rotation.z = Math.sin(clock * 2.4 + m.j + m.side) * 0.035 * (1 + joyful() * 3);
+        if (meet === 2) m.position.y = Y + 0.15 + FOOT() - Y + Math.abs(Math.sin(clock * 8 + m.j)) * 0.2;
+      }
+    }
+    clouds.forEach((c) => {
+      c.position.x += dt * 0.12 * s;
+      if (c.position.x > 13) c.position.x = -13;
+    });
+  }
+}), Object.getOwnPropertyDescriptors({ sides, crew, croc, place, get turn() {
+  return turn;
+}, get stage() {
+  return stage;
+}, get total() {
+  return total();
+}, where }));
+</script>
+</body>
+</html>
