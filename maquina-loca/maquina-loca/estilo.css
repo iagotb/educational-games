@@ -1,0 +1,45 @@
+/* La máquina loca: un taller de madera, pared verde y latón. Igual de día y de noche. */
+:root{color-scheme:dark;--pared:#3f534f;--pared2:#2c3c39;--madera:#5a3823;--clara:#f6ead2;--laton:#e9b24a;--rojo:#c23a2b}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{background:var(--pared2);color:var(--clara);font:17px/1.4 ui-rounded,"SF Pro Rounded","Arial Rounded MT Bold",Nunito,system-ui,sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none;overscroll-behavior:none}
+#lienzo{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+.cogida #lienzo{cursor:grabbing}
+button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:4px solid #fff;outline-offset:3px}
+svg{fill:currentColor}.l{fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+#mano{position:fixed;left:-20px;top:-4px;pointer-events:none;filter:drop-shadow(0 5px 5px #0007)}
+#aviso{position:fixed;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+#mandos{position:fixed;inset:max(12px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) auto max(12px,env(safe-area-inset-left));display:flex;gap:10px;pointer-events:none}
+#mandos span{flex:1}
+#mandos button,#final button{pointer-events:auto;display:grid;place-items:center;border-radius:50%;background:var(--madera);color:var(--clara);box-shadow:inset 0 0 0 3px var(--laton),0 4px 10px #0006}
+#mandos button{width:54px;height:54px}#mandos svg{width:28px}
+.off,.mudo .on{display:none}.mudo .off{display:inline}
+#final{position:fixed;inset:auto 0 max(5vh,env(safe-area-inset-bottom));display:flex;justify-content:center;align-items:center;gap:22px;animation:sube .45s cubic-bezier(.2,1.5,.4,1)}
+#final button{width:70px;height:70px}#final svg{width:36px}
+#final #sigue{width:112px;height:112px;background:var(--rojo);color:#fff}#sigue svg{width:62px}
+#menu{position:fixed;inset:0;overflow:auto;padding:max(18px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(20px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));background:linear-gradient(#47605b,#2c3c39);display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:clamp(12px,2.4vh,24px)}
+h1{font-size:clamp(34px,7.5vmin,64px);line-height:1.05;font-weight:800;text-align:center;text-shadow:0 3px 0 #0005}
+section{width:min(100%,960px,98vh);border-bottom:14px solid var(--madera);border-radius:0 0 5px 5px;box-shadow:0 9px 12px -6px #0008}
+h2{display:flex;align-items:center;gap:8px;font-size:19px;font-weight:700;margin-bottom:6px}h2 svg{width:26px;color:var(--laton)}
+section>div{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(8px,2vw,22px)}
+.foto{position:relative;padding:clamp(4px,.9vmin,9px);background:#7d5032;border-radius:6px 6px 0 0;box-shadow:inset 0 0 0 2px #a06f48,0 2px 8px #0006;transition:transform .15s}
+.foto:hover{transform:translateY(-4px)}.foto:active{transform:scale(.97)}
+.foto img{display:block;width:100%;aspect-ratio:16/10;object-fit:cover;border-radius:3px;background:var(--pared)}
+.foto span{position:absolute;left:0;right:0;bottom:-5px;display:flex;justify-content:center;gap:3px}
+.foto i{width:clamp(15px,2.6vmin,24px);aspect-ratio:1;background:#f6ead259;clip-path:polygon(50% 2%,62% 36%,98% 37%,69% 58%,80% 93%,50% 72%,20% 93%,31% 58%,2% 37%,38% 36%)}.foto i.si{background:#ffc94d}
+#dif{display:flex;gap:8px;padding:6px;border-radius:40px;background:#1f2b29}
+#dif button{min-height:46px;padding:0 20px;border-radius:30px;background:none;font-weight:700;font-size:18px}#dif [aria-pressed=true]{background:var(--laton);color:#33200f}
+#marcha{position:fixed;right:max(18px,env(safe-area-inset-right));bottom:max(18px,env(safe-area-inset-bottom));width:88px;height:88px;border-radius:50%;display:grid;place-items:center;background:#3f8a4a;color:#fff;box-shadow:inset 0 0 0 4px var(--laton),0 5px 12px #0007}
+#marcha svg{width:52px}#marcha .alto,.para .va{display:none}#marcha.para{background:var(--rojo)}#marcha.para .alto{display:inline}
+#giros{position:fixed;display:flex;gap:26px;transform:translate(-50%,-50%)}
+#giros button{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;background:var(--clara);color:var(--madera);box-shadow:0 3px 9px #0008}#giros svg{width:28px}
+#carga{position:fixed;inset:auto 0 max(10px,env(safe-area-inset-bottom));text-align:center}
+@keyframes sube{from{transform:translateY(60px);opacity:0}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+/* Móvil tumbado: todas las máquinas en una tira que se desliza */
+@media(max-height:540px) and (orientation:landscape){
+#menu{gap:12px}h1{font-size:30px}#marcha{width:72px;height:72px}#marcha svg{width:42px}
+section{width:min(100%,640px)}#dif button{min-height:42px;padding:0 16px}#final #sigue{width:92px;height:92px}}
+@media(max-width:420px){#dif button{padding:0 15px;font-size:17px}}
