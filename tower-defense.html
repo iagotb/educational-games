@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>¡Defiende el castillo!</title>
-<meta name="claude:search" content="Juego medieval de defensa con torres (tower defense) en 3D con aspecto de plastilina. Se arrastran torres de arqueros, catapultas, magos de hielo y ballestas a cualquier sitio junto al camino, y se mejoran con las monedas de cada enemigo, hasta que evolucionan en fuerza o en rapidez. Un rayo cae donde se toca. Diez oleadas de duendes, lobos, caballeros, murciélagos y ogros, con un dragón al final. Tres campos, cuatro dificultades y modo sin fin. Medieval tower defense game.">
+<meta name="claude:search" content="Juego medieval de defensa con torres (tower defense) en 3D con aspecto de plastilina. Se arrastran torres de arqueros, catapultas, magos de hielo y ballestas a cualquier sitio junto al camino, y se mejoran con las monedas de cada enemigo, hasta que evolucionan en fuerza o en rapidez. Un rayo cae donde se toca. Doce oleadas de duendes, lobos, caballeros, murciélagos y ogros, con un dragón y una hidra de cinco cabezas al final. Cinco campos, cuatro dificultades y modo sin fin. Medieval tower defense game.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&display=swap">
@@ -18,7 +18,7 @@ b{font-weight:800}svg,img{display:block;flex:none}
 .coin,.heart{width:1.1em;height:1.1em}
 .price{display:inline-flex;align-items:center;gap:.22em;font-weight:800;line-height:1}
 .hud{position:fixed;top:10px;height:46px;display:flex;align-items:center;gap:12px;padding:0 14px;border-radius:23px;background:var(--paper);box-shadow:0 4px 0 #3a2f4a33;font-weight:800;font-size:22px;line-height:1;pointer-events:none}
-#purse{left:10px}#count{left:50%;transform:translateX(-50%)}#count{white-space:nowrap}
+#purse{left:10px}#count{left:50%;transform:translateX(-50%)}#count{white-space:nowrap;gap:0}
 #tools{position:fixed;top:10px;right:10px;display:flex;gap:8px}#tools button{width:46px;height:46px;border-radius:50%;background:var(--paper);box-shadow:0 4px 0 #3a2f4a33;display:grid;place-items:center;font-weight:800;font-size:17px;padding:0}#tools svg{width:22px;height:22px}#speed[aria-pressed=true]{background:var(--orange);color:#fff}
 #tray{position:fixed;left:50%;bottom:10px;transform:translateX(-50%);display:flex;gap:8px;padding:8px;border-radius:24px;background:var(--paper);box-shadow:0 4px 0 #3a2f4a33;touch-action:none}
 #tray button{width:clamp(70px,20vw,88px);height:92px;padding:2px 0 5px;border-radius:17px;background:var(--sand);display:grid;justify-items:center;align-content:space-between;font-size:18px;touch-action:none;transition:opacity .2s}
@@ -36,7 +36,7 @@ b{font-weight:800}svg,img{display:block;flex:none}
 #boltlv{position:absolute;bottom:9px;left:0;right:0;display:grid;place-items:center;font-size:16px;pointer-events:none}#boltlv .pips{margin:0}#boltlv .pips i{background:#ffffff55}#boltlv .pips i.on{background:#ffd23f}#bolt.shut{background:#8d86a8;box-shadow:0 5px 0 #635c80}#bolt.shut #boltlv{bottom:-9px;width:max-content;margin:auto;padding:4px 9px;border-radius:12px;background:var(--paper);color:var(--ink)}#bolt.shut>svg{margin-top:-4px;opacity:.75}#bolt.aim{background:var(--orange);box-shadow:0 0 0 5px #ffd23f}#bolt.new{background:#4a3f8f;animation:beat .6s ease-in-out infinite alternate}
 #boltup{height:34px;padding:0 10px;border-radius:17px;background:var(--orange);color:#fff;font-weight:800;font-size:14px;box-shadow:0 4px 0 var(--deep);display:flex;align-items:center;gap:7px}
 #ask{position:fixed;display:flex;gap:10px;transform:translate(-50%,0)}#ask button{width:56px;height:56px;border-radius:50%;display:grid;place-items:center;color:#fff;background:var(--green);box-shadow:0 4px 0 #2d6b33;padding:0}#ask #no{background:#d8483a;box-shadow:0 4px 0 #8f281f}#ask svg{width:30px;height:30px}
-#hint{position:fixed;left:50%;top:68px;transform:translateX(-50%);width:max-content;max-width:calc(100% - 24px);margin:0;padding:8px 18px;border-radius:20px;background:var(--ink);color:var(--paper);text-align:center;font-size:18px;pointer-events:none}
+#hint{position:fixed;left:50%;top:68px;transform:translateX(-50%);width:max-content;max-width:min(calc(100% - 24px),440px);margin:0;padding:8px 18px;border-radius:20px;background:var(--ink);color:var(--paper);text-align:center;font-size:18px;pointer-events:none}
 #banner{position:fixed;left:0;right:0;top:26%;display:grid;justify-items:center;pointer-events:none}#banner b{padding:.06em .55em;border-radius:.4em;background:var(--orange);color:#fff;font-size:clamp(32px,9vmin,68px);line-height:1.2;box-shadow:0 .09em 0 #0003;animation:pop .45s cubic-bezier(.2,1.7,.4,1) both}@keyframes pop{from{transform:scale(.2) rotate(6deg);opacity:0}}
 .float{position:fixed;left:0;top:0;pointer-events:none;font-weight:800;font-size:22px;color:#fff3b0;-webkit-text-stroke:5px #4a3010;paint-order:stroke fill;will-change:transform}
 #hand{position:fixed;left:0;top:0;width:62px;pointer-events:none;filter:drop-shadow(0 3px 2px #0005);z-index:5}
@@ -47,12 +47,12 @@ b{font-weight:800}svg,img{display:block;flex:none}
 h1{margin:0;font-size:clamp(42px,12.5vmin,88px);font-weight:800;line-height:.92;color:var(--paper);text-shadow:0 5px 0 #7a2f1c,0 0 26px #0007;text-wrap:balance}
 #msg{margin:0;max-width:21em;padding:9px 18px;border-radius:22px;background:var(--paper)}
 #panel{margin-top:auto;width:min(100%,440px);padding:12px;border-radius:28px;background:#fffaf0f2;display:grid;gap:8px}
-.row{display:flex;gap:7px}.row button{flex:1;min-width:0;padding:5px 3px;border-radius:17px;background:var(--sand);display:grid;justify-items:center;align-content:center;gap:2px;font-size:16px;line-height:1.05;min-height:46px}.row button[aria-pressed=true]{background:var(--ink);color:var(--paper)}.row svg.map{width:min(100%,104px);border-radius:11px}.mini{display:flex;height:15px}.mini svg{width:15px;height:15px;color:#a99bb0}.mini svg.on{color:#f7b62c}
+.row{display:flex;gap:7px}.row button{flex:1;min-width:0;padding:5px 3px;border-radius:17px;background:var(--sand);display:grid;justify-items:center;align-content:center;gap:2px;font-size:16px;line-height:1.05;min-height:46px}.row button[aria-pressed=true]{background:var(--ink);color:var(--paper)}.row svg.map{width:min(100%,104px);border-radius:11px}#maps{flex-wrap:wrap;justify-content:center}#maps button{flex:0 1 calc((100% - 14px)/3)}.mini{display:flex;height:15px}.mini svg{width:15px;height:15px;color:#a99bb0}.mini svg.on{color:#f7b62c}
 #levels button{font-size:15px;padding:5px 0}#go{width:100%;height:64px;font-size:26px;border-radius:22px}#again{width:100%}
 :focus-visible{outline:4px solid #22304a;outline-offset:3px}
 body.side #tray{left:auto;right:8px;bottom:auto;top:64px;transform:none;flex-direction:column;gap:5px;padding:5px;border-radius:20px}body.side #tray button{width:70px;height:calc((100vh - 72px - 25px)/4);max-height:86px;min-height:58px;font-size:16px;padding:0 0 3px;border-radius:15px}body.side #tray img{width:calc(100vh/4 - 50px);height:auto;max-width:56px;min-width:36px}
 body.side #power,body.side.carded #power{right:92px;bottom:12px}body.side #bolt{width:66px;height:66px}body.side #next{bottom:8px;left:8px}body.side #next .play{width:54px;height:54px}body.side #card{left:8px;transform:none;bottom:8px;width:min(calc(100% - 184px),440px)}body.side #hint{top:62px}
-@media(max-width:480px){.hud{font-size:18px;padding:0 11px;gap:9px}#count{left:auto;right:114px;transform:none;font-size:16px}}@media(max-width:380px){.hud{font-size:16px;padding:0 8px;gap:6px}#count{font-size:14px}}
+@media(max-width:480px){.hud{font-size:18px;padding:0 11px;gap:9px}#count{left:auto;right:114px;transform:none;font-size:16px}#count .w{display:none}}@media(max-width:380px){.hud{font-size:16px;padding:0 8px;gap:6px}#count{font-size:14px}}
 @media(max-height:520px){#start{display:grid;grid-template-columns:1fr minmax(0,400px);align-items:center;padding:8px 20px}#panel{margin:0;gap:6px;padding:10px}h1{font-size:54px}.row svg.map{width:74px}#go{height:50px}.row button{min-height:38px}.sheet>div{padding:12px 20px;gap:7px;width:min(100%,460px)}.sheet h2{font-size:27px}.stars svg{width:42px;height:42px}.big{height:46px}}
 @media(prefers-reduced-motion:reduce){#banner b,#next.call .play,#bolt.new{animation:none}}
 </style>
@@ -209,13 +209,17 @@ var spike = (c, p2, r, h, dir, sides = 6) => {
 var K = (c, p2, h, rot) => piece(new T.BoxGeometry(h[0] * 2, h[1] * 2, h[2] * 2), c, M(p2, rot), false);
 
 // torres/data.js
-var FIELD = { x0: -12, x1: 9, z0: -6, z1: 6 };
-var GATE = 11.4;
+var SMALL = { field: { x0: -12, x1: 9, z0: -6, z1: 6 }, gate: 11.4, big: 1, lakes: [], look: "prado" };
+var LARGE = { field: { x0: -18, x1: 15, z0: -9, z1: 9 }, gate: 17.4, big: 1.45, lakes: [] };
+var GATE = SMALL.gate;
+var FAR = LARGE.gate;
 var MAPS = [
   { id: "bosque", name: "El bosque", roads: [[[-28, 5], [-9, 5], [-9, -4], [-2, -4], [-2, 4], [4, 4], [4, -3], [GATE, -3]]], castle: -3, hp: 1, hint: [-7, -2] },
-  { id: "lago", name: "El lago", roads: [[[-28, -6], [7, -6], [7, -1], [-8, -1], [-8, 4], [GATE, 4]]], castle: 4, hp: 1.07, lake: { x: -12.4, z: 1.4, rx: 2.5, rz: 3 }, hint: [5, -4] },
-  { id: "cruce", name: "Dos caminos", roads: [[[-28, -6], [-6, -6], [-6, -1], [0, -1], [0, -5], [6, -5], [6, 0], [GATE, 0]], [[-28, 2], [-9, 2], [-9, 6], [1, 6], [1, 3], [6, 3], [6, 0], [GATE, 0]]], castle: 0, hp: 0.7, hint: [-4, -3] }
-];
+  { id: "lago", name: "El lago", roads: [[[-28, -6], [7, -6], [7, -1], [-8, -1], [-8, 4], [GATE, 4]]], castle: 4, hp: 1.07, lakes: [{ x: -12.4, z: 1.4, rx: 2.5, rz: 3 }], hint: [5, -4] },
+  { id: "cruce", name: "Dos caminos", roads: [[[-28, -6], [-6, -6], [-6, -1], [0, -1], [0, -5], [6, -5], [6, 0], [GATE, 0]], [[-28, 2], [-9, 2], [-9, 6], [1, 6], [1, 3], [6, 3], [6, 0], [GATE, 0]]], castle: 0, hp: 0.7, hint: [-4, -3] },
+  { ...LARGE, id: "pantano", name: "El pantano", look: "pantano", roads: [[[-34, 7], [-15, 7], [-15, -7], [-3, -7], [-3, -2], [-10, -2], [-10, 3], [2, 3], [2, -7], [8, -7], [8, 7], [13, 7], [13, -3], [FAR, -3]]], castle: -3, hp: 1.17, lakes: [{ x: -3, z: 7.4, rx: 3.4, rz: 1.7 }, { x: 11.5, z: -7.6, rx: 1.9, rz: 1.5 }], hint: [-12, -4] },
+  { ...LARGE, id: "nevado", name: "La montaña", look: "nieve", roads: [[[-34, -7], [-5, -7], [-5, -2], [-15, -2], [-15, 7], [-10, 7], [-10, 2], [0, 2], [0, 7], [6, 7], [6, -3], [0, -3], [0, -8], [12, -8], [12, 4], [FAR, 4]]], castle: 4, hp: 1.1, lakes: [{ x: -5, z: 7.2, rx: 3.1, rz: 1.8 }], hint: [-8, -4] }
+].map((m) => ({ ...SMALL, ...m }));
 var EDITION = 2;
 var LEVELS = [
   { id: "facil", name: "Fácil", hp: 0.5, growth: 0.08, money: 220, bonus: 50, lives: 20, rest: 0 },
@@ -239,15 +243,17 @@ var FOES = {
   murcielago: { name: "Murciélagos", hp: 46, speed: 1.9, pay: 4, hurt: 1, fly: 1.7 },
   caballero: { name: "Caballeros", hp: 120, speed: 1.15, pay: 8, hurt: 2, armour: 8 },
   ogro: { name: "Ogros", hp: 480, speed: 0.85, pay: 22, hurt: 4 },
-  dragon: { name: "Dragón", hp: 560, speed: 0.62, pay: 100, hurt: 20, fly: 1.1, fire: { every: 6.5, reach: 4.6, time: 4 } }
+  dragon: { name: "Dragón", hp: 560, speed: 0.62, pay: 100, hurt: 20, fly: 1.1, boss: true, fire: { every: 6.5, reach: 4.6, time: 4 } },
+  // cada cabeza tiene su propia vida. Un cuello cortado vuelve a crecer una vez, salvo que lo queme un rayo o una roca ardiendo
+  hidra: { name: "Hidra", hp: 1300, speed: 0.68, pay: 150, hurt: 20, boss: true, heads: 5, regrow: { time: 9, life: 0.5 }, venom: { every: 5.5, reach: 5, time: 3.2 } }
 };
-var o = (duende = 0, lobo = 0, murcielago = 0, caballero = 0, ogro = 0, dragon = 0) => ({ duende, lobo, murcielago, caballero, ogro, dragon });
-var WAVES = [o(6), o(10), o(8, 4), o(8, 3, 0, 2, 1), o(10, 0, 6, 3), o(8, 8, 0, 4, 1), o(12, 6, 0, 5, 2), o(10, 8, 0, 6, 3), o(14, 0, 10, 8, 3), o(16, 8, 0, 8, 4, 1)];
+var o = (duende = 0, lobo = 0, murcielago = 0, caballero = 0, ogro = 0, dragon = 0, hidra = 0) => ({ duende, lobo, murcielago, caballero, ogro, dragon, hidra });
+var WAVES = [o(6), o(10), o(8, 4), o(8, 3, 0, 2, 1), o(10, 0, 6, 3), o(8, 8, 0, 4, 1), o(12, 6, 0, 5, 2), o(10, 8, 0, 6, 3), o(14, 0, 10, 8, 3), o(16, 8, 0, 8, 4, 1), o(16, 10, 12, 8, 4), o(14, 8, 0, 8, 3, 0, 1)];
 var LAST = WAVES.length;
 var wave = (n) => {
   if (n <= LAST) return WAVES[n - 1];
   const k = n - LAST;
-  return o(12 + 2 * k, 6 + k, k % 2 ? 8 + k : 0, 8 + k, 3 + k, k % 3 ? 0 : k / 3);
+  return o(12 + 2 * k, 6 + k, k % 2 ? 8 + k : 0, 8 + k, 3 + k, k % 3 ? 0 : k / 3, k % 5 ? 0 : k / 5);
 };
 var toughness = (n, growth) => (1 + growth * (Math.min(n, LAST) - 1)) * (n > LAST ? 1.16 ** (n - LAST) : 1);
 
@@ -281,7 +287,7 @@ var onRoad = (map, x, z, half = 1) => map.roads.some((r) => r.some((b, i) => {
   const a = r[i - 1], w = 0.9 + half - 0.05;
   return x > Math.min(a[0], b[0]) - w && x < Math.max(a[0], b[0]) + w && z > Math.min(a[1], b[1]) - w && z < Math.max(a[1], b[1]) + w;
 }));
-var inLake = (map, x, z) => map.lake && ((x - map.lake.x) / (map.lake.rx + 0.75)) ** 2 + ((z - map.lake.z) / (map.lake.rz + 0.75)) ** 2 < 1;
+var inLake = (map, x, z, shore = 0.75) => map.lakes.some((l) => ((x - l.x) / (l.rx + shore)) ** 2 + ((z - l.z) / (l.rz + shore)) ** 2 < 1);
 var clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 function createGame({ map = 0, level = 1, save: save2 = null, random = Math.random } = {}) {
   const M2 = MAPS[map], D = LEVELS[level], roads = M2.roads.map((r) => road(r));
@@ -294,7 +300,7 @@ function createGame({ map = 0, level = 1, save: save2 = null, random = Math.rand
     for (const [kind, x, z, lv, spent, evo] of save2.towers) g2.towers.push({ id: ++id, kind, x, z, lv, evo: EVOS[evo] ? evo : null, spent, cool: 0, aim: 0, burnt: 0, used: true });
   }
   g2.save = () => ({ v: EDITION, map, level, money: g2.money, lives: g2.lives, wave: g2.wave, kills: g2.kills, towers: g2.towers.map((t) => [t.kind, t.x, t.z, t.lv, t.spent, t.evo]), bolt: g2.bolt.lv });
-  g2.free = (x, z) => x >= FIELD.x0 && x <= FIELD.x1 && z >= FIELD.z0 && z <= FIELD.z1 && !onRoad(M2, x, z) && !inLake(M2, x, z) && !g2.towers.some((t) => Math.abs(t.x - x) < 2 && Math.abs(t.z - z) < 2);
+  g2.free = (x, z) => x >= M2.field.x0 && x <= M2.field.x1 && z >= M2.field.z0 && z <= M2.field.z1 && !onRoad(M2, x, z) && !inLake(M2, x, z) && !g2.towers.some((t) => Math.abs(t.x - x) < 2 && Math.abs(t.z - z) < 2);
   g2.snap = (x, z, pull = 2.15) => {
     let best = null, d = pull;
     const cx = Math.round(x), cz = Math.round(z);
@@ -349,7 +355,10 @@ function createGame({ map = 0, level = 1, save: save2 = null, random = Math.rand
     b.cool = BOLT.every;
     const r = BOLT.blast[i];
     say2("bolt", { x, z, r, lv: b.lv });
-    for (const f of near(x, z, r + 0.25)) strike(f, BOLT.hit[i], 0);
+    for (const f of near(x, z, r + 0.25)) {
+      strike(f, BOLT.hit[i], 0);
+      sear(f);
+    }
     return true;
   };
   const over = () => g2.phase === "lost" || g2.phase === "won";
@@ -365,8 +374,8 @@ function createGame({ map = 0, level = 1, save: save2 = null, random = Math.rand
     g2.rest = 0;
     const w = wave(g2.wave), list = [];
     let start = 0;
-    for (const [kind, gap] of [["duende", 0.85], ["murcielago", 0.9], ["lobo", 0.7], ["caballero", 1.5], ["ogro", 3.2], ["dragon", 6]]) {
-      const n = kind === "dragon" ? w[kind] : Math.round(w[kind] * (D.crowd ?? 1));
+    for (const [kind, gap] of [["duende", 0.85], ["murcielago", 0.9], ["lobo", 0.7], ["caballero", 1.5], ["ogro", 3.2], ["dragon", 6], ["hidra", 8]]) {
+      const n = FOES[kind].boss ? w[kind] : Math.round(w[kind] * (D.crowd ?? 1));
       for (let i = 0; i < n; i++) list.push({ kind, at: start + i * gap });
       if (n) start += n * gap * 0.62 + 1.2;
     }
@@ -380,7 +389,8 @@ function createGame({ map = 0, level = 1, save: save2 = null, random = Math.rand
     return true;
   };
   const spawn = (q) => {
-    const F = FOES[q.kind], hp = F.hp * D.hp * M2.hp * toughness(g2.wave, D.growth), f = { id: ++id, kind: q.kind, F, road: roads[q.road], d: q.kind === "dragon" ? 10 : 11, side: F.fly ? 0 : q.kind === "ogro" ? 0 : (random() - 0.5) * 0.8, hp, full: hp, slow: 1, cold: 0, fire: F.fire?.every ?? 0, x: 0, z: 0 };
+    const F = FOES[q.kind], hp = F.hp * D.hp * M2.hp * toughness(g2.wave, D.growth), f = { id: ++id, kind: q.kind, F, road: roads[q.road], d: F.boss ? 10 : 11, side: F.fly || F.boss || q.kind === "ogro" ? 0 : (random() - 0.5) * 0.8, hp, full: hp, slow: 1, cold: 0, fire: F.fire?.every ?? 0, venom: F.venom?.every ?? 0, x: 0, z: 0 };
+    if (F.heads) f.heads = Array.from({ length: F.heads }, () => ({ hp: hp / F.heads, full: hp / F.heads, cut: 0, burnt: false, again: false }));
     place2(f);
     g2.foes.push(f);
     say2("spawn", { f });
@@ -395,7 +405,21 @@ function createGame({ map = 0, level = 1, save: save2 = null, random = Math.rand
   const strike = (f, hit, armour, by) => {
     if (f.hp <= 0) return;
     const cut = (f.F.armour ?? 0) * armour;
-    f.hp -= Math.max(hit * 0.2, hit - cut);
+    let hurt = Math.max(hit * 0.2, hit - cut);
+    if (f.heads) {
+      for (const h of f.heads) {
+        if (h.hp <= 0 || hurt <= 0) continue;
+        const k = Math.min(h.hp, hurt);
+        h.hp -= k;
+        hurt -= k;
+        if (h.hp <= 1e-6) {
+          h.hp = 0;
+          h.cut = f.F.regrow.time;
+          say2("head", { f, i: f.heads.indexOf(h), left: f.heads.filter((q) => q.hp > 0).length });
+        }
+      }
+      f.hp = f.heads.reduce((a, h) => a + h.hp, 0);
+    } else f.hp -= hurt;
     say2("hurt", { f, weak: cut > hit * 0.5 });
     if (f.hp <= 0) {
       g2.money += f.F.pay;
@@ -404,14 +428,20 @@ function createGame({ map = 0, level = 1, save: save2 = null, random = Math.rand
       say2("kill", { f, by });
     }
   };
+  const sear = (f) => {
+    if (!f.heads || f.hp <= 0) return;
+    const open = f.heads.filter((h) => !h.hp && !h.burnt && !h.again);
+    for (const h of open) h.burnt = true;
+    if (open.length) say2("sear", { f, n: open.length });
+  };
   const chill = (f, s, time) => {
     f.slow = Math.min(f.cold > 0 ? f.slow : 1, s);
-    if (f.kind === "dragon") f.slow = Math.max(0.75, f.slow);
+    if (f.F.boss) f.slow = Math.max(0.75, f.slow);
     f.cold = Math.max(f.cold, time);
   };
   const near = (x, z, r) => g2.foes.filter((f) => (f.x - x) ** 2 + (f.z - z) ** 2 < r * r);
   function shoot(t, T3, i) {
-    const r = T3.range[i], power = T3.hit[i] * (EVOS[t.evo]?.hit ?? 1), seen = g2.foes.filter((f2) => (T3.air || !f2.F.fly) && f2.x > -15 && (f2.x - t.x) ** 2 + (f2.z - t.z) ** 2 < r * r).sort((a, b) => a.road.length - a.d - (b.road.length - b.d));
+    const r = T3.range[i], power = T3.hit[i] * (EVOS[t.evo]?.hit ?? 1), seen = g2.foes.filter((f2) => (T3.air || !f2.F.fly) && f2.x > M2.field.x0 - 3 && (f2.x - t.x) ** 2 + (f2.z - t.z) ** 2 < r * r).sort((a, b) => a.road.length - a.d - (b.road.length - b.d));
     if (!seen.length) return false;
     const f = t.kind === "mago" ? seen.find((q) => q.cold < 0.4) ?? seen[0] : seen[0];
     let ax = f.x, az = f.z;
@@ -456,13 +486,29 @@ function createGame({ map = 0, level = 1, save: save2 = null, random = Math.rand
       if (!f.cold) f.slow = 1;
       f.d += f.F.speed * f.slow * dt;
       place2(f);
-      if (f.F.fire && f.x > -13 && (f.fire -= dt) <= 0) {
+      if (f.F.fire && f.x > M2.field.x0 - 1 && (f.fire -= dt) <= 0) {
         const t = g2.towers.filter((t2) => t2.burnt <= 0).map((t2) => [Math.hypot(t2.x - f.x, t2.z - f.z), t2]).filter((q) => q[0] < f.F.fire.reach).sort((a, b) => a[0] - b[0])[0]?.[1];
         if (t) {
           t.burnt = f.F.fire.time;
+          t.venom = false;
           f.fire = f.F.fire.every;
           say2("fire", { f, t });
         } else f.fire = 0.5;
+      }
+      if (f.heads) for (const h of f.heads) if (!h.hp && !h.burnt && !h.again && (h.cut -= dt) <= 0) {
+        h.hp = h.full * f.F.regrow.life;
+        h.again = true;
+        f.hp += h.hp;
+        say2("regrow", { f, i: f.heads.indexOf(h) });
+      }
+      if (f.F.venom && f.x > M2.field.x0 - 1 && (f.venom -= dt) <= 0) {
+        const alive = f.heads.map((h, i) => i).filter((i) => f.heads[i].hp > 0), near2 = g2.towers.filter((t2) => t2.burnt <= 0).map((t2) => [Math.hypot(t2.x - f.x, t2.z - f.z), t2]).filter((q) => q[0] < f.F.venom.reach).sort((a, b) => a[0] - b[0]).slice(0, Math.ceil(alive.length / 2));
+        near2.forEach(([, t], k) => {
+          t.burnt = f.F.venom.time;
+          t.venom = true;
+          say2("venom", { f, t, i: alive[alive.length - 1 - k] });
+        });
+        f.venom = near2.length ? f.F.venom.every : 0.5;
       }
       if (f.d >= f.road.length - 0.3) {
         g2.foes.splice(g2.foes.indexOf(f), 1);
@@ -490,7 +536,10 @@ function createGame({ map = 0, level = 1, save: save2 = null, random = Math.rand
         if (s.u >= 1) {
           end = true;
           say2("boom", { x: s.ax, z: s.az, r: s.blast, lv: s.lv });
-          for (const f of near(s.ax, s.az, s.blast + 0.3)) if (!f.F.fly) strike(f, s.hit * (Math.hypot(f.x - s.ax, f.z - s.az) < s.blast * 0.6 ? 1 : 0.7), TOWERS.catapulta.armour, s.t);
+          for (const f of near(s.ax, s.az, s.blast + 0.3)) if (!f.F.fly) {
+            strike(f, s.hit * (Math.hypot(f.x - s.ax, f.z - s.az) < s.blast * 0.6 ? 1 : 0.7), TOWERS.catapulta.armour, s.t);
+            if (s.lv === 3) sear(f);
+          }
         }
       } else if (s.kind === "virote") {
         const m = 17 * dt;
@@ -744,6 +793,68 @@ var foes = {
     } }))
   }
 };
+var H1 = "#2f9e93";
+var H3 = "#237a78";
+var HB = "#f3e2a2";
+var HP = "#8d5bc0";
+var hydraHead = () => {
+  E(H1, [0, 0, 0], [0.31, 0.27, 0.32]);
+  E(H1, [0, -0.02, 0.36], [0.22, 0.15, 0.3]);
+  E(HB, [0, -0.17, 0.27], [0.19, 0.07, 0.26], [0.16, 0, 0]);
+  L("#e0463c", [[0, -0.1, 0.5], [0, -0.13, 0.78]], [0.035, 0.03]);
+  both((s) => {
+    L("#e0463c", [[0, -0.13, 0.77], [0.07 * s, -0.11, 0.9]], [0.026, 0.014]);
+    E("#ffe14d", [0.17 * s, 0.12, 0.2], [0.095, 0.11, 0.08]);
+    E("eye", [0.185 * s, 0.12, 0.265], [0.026, 0.075, 0.026]);
+    L(H3, [[0.06 * s, 0.19, 0.3], [0.25 * s, 0.27, 0.17]], [0.05, 0.04]);
+    E("#17514f", [0.08 * s, 0.06, 0.63], 0.03);
+    spike("#fffaf0", [0.13 * s, -0.1, 0.52], 0.035, 0.15, [0, -1, 0], 4);
+    spike(HP, [0.2 * s, 0.2, -0.08], 0.085, 0.4, [0.45 * s, 0.7, -0.8], 6);
+    spike(HP, [0.28 * s, 0.02, -0.1], 0.08, 0.34, [1 * s, 0.1, -0.7], 6);
+  });
+  spike(HP, [0, 0.24, -0.06], 0.09, 0.42, [0, 0.9, -0.7], 6);
+};
+var hydraNeck = () => {
+  L(H1, [[0, -0.1, -0.05], [0, 0.5, 0.2], [0, 1.1, 0.02], [0, 1.62, 0.22]], [0.3, 0.235, 0.19, 0.2]);
+  for (let i = 0; i < 6; i++) {
+    const u = i / 5, y = 0.25 + u * 1.2;
+    E(HB, [0, y, 0.24 + 0.14 * Math.sin(1.2 + u * 3.6) - u * 0.02], [0.13, 0.1, 0.09]);
+  }
+  for (let i = 0; i < 4; i++) spike(HP, [0, 0.45 + i * 0.32, [0, -0.07, -0.16, -0.1][i]], 0.075, 0.24, [0, 0.35, -1], 4);
+  at([0, 1.74, 0.3], [0.12, 0, 0], 1.08, hydraHead);
+};
+var hydraStump = (burnt) => () => {
+  L(burnt ? "#4a4046" : H1, [[0, -0.1, -0.05], [0, 0.34, 0.12]], [0.3, 0.26]);
+  C(burnt ? "#2c2730" : "#f08a8a", [0, 0.55, 0.2], 0.19, 0.25, 0.17, [0.3, 0, 0]);
+  if (!burnt) E("#fff3df", [0, 0.64, 0.23], [0.09, 0.05, 0.09]);
+  else ring(3, 0.13, (x, z) => E("#ff8a1f", [x, 0.63, z + 0.23], 0.06));
+};
+// de fuera adentro: así se cortan antes las de los lados y la del medio queda para el final
+var NECKS = [[-0.62, 1.05, 0.22, 0.62, -0.5], [0.62, 1.05, 0.22, -0.62, 0.5], [-0.34, 1.22, 0.55, 0.3, -0.24], [0.34, 1.22, 0.55, -0.3, 0.24], [0, 1.38, 0.5, 0, 0]];
+foes.hidra = {
+  size: 1.3,
+  tall: 3.5,
+  body() {
+    E(H1, [0, 0.92, -0.15], [0.88, 0.66, 1.1]);
+    E(HB, [0, 0.72, 0.2], [0.66, 0.5, 0.86]);
+    E(H1, [0, 1.12, 0.42], [0.74, 0.44, 0.52]);
+    L(H1, [[0, 0.85, -1], [-0.25, 0.5, -1.75], [-0.75, 0.38, -2.15], [-1.2, 0.62, -2.15]], [0.46, 0.3, 0.17, 0.07]);
+    for (const [x, z, k] of [[-0.3, -1.85, 0.22], [-0.1, -1.45, 0.28]]) spike(HP, [x, 0.72, z], 0.1, k + 0.08, [0, 1, -0.5], 4);
+    for (let i = 0; i < 4; i++) spike(HP, [0, 1.52 - i * i * 0.035, -0.15 - i * 0.3], 0.14, 0.4, [0, 1, -0.45], 4);
+    both((s) => {
+      for (const [y, z] of [[1.25, -0.3], [1.1, -0.7], [1.0, 0.0]]) E(H3, [0.62 * s, y, z], [0.16, 0.13, 0.17]);
+    });
+  },
+  parts: [
+    ...[[-0.66, 0.42, 1], [0.66, 0.42, -1], [-0.66, -0.72, -1], [0.66, -0.72, 1]].map(([x, z, s]) => ({ at: [x, 0.66, z], swing: 0.4 * s, draw() {
+      L(H1, [[0, 0, 0], [0.1 * Math.sign(x), -0.3, 0.1], [0.06 * Math.sign(x), -0.54, 0.02]], [0.3, 0.21, 0.19]);
+      E(H3, [0.06 * Math.sign(x), -0.57, 0.12], [0.24, 0.1, 0.3]);
+      for (const q of [-1, 0, 1]) spike(HB, [0.06 * Math.sign(x) + q * 0.13, -0.58, 0.36], 0.05, 0.14, [q * 0.2, -0.1, 1], 4);
+    } })),
+    ...NECKS.map(([x, y, z, roll, yaw], i) => ({ at: [x, y, z], turn: [0, yaw, roll], neck: i, key: "neck", draw: hydraNeck })),
+    ...NECKS.flatMap(([x, y, z, roll, yaw], i) => [false, true].map((b) => ({ at: [x, y, z], turn: [0, yaw, roll], stump: i, burnt: b, key: "stump" + b, draw: hydraStump(b) })))
+  ]
+};
 var archer = () => {
   both((s) => {
     L("#4b5a3a", [[0.12 * s, 0.42, 0], [0.13 * s, 0.12, 0]], [0.11, 0.1]);
@@ -950,6 +1061,62 @@ var castle = () => {
     at([0, 6.9, 0], [0, 0.5, 0], 1.2, () => flag(p.gold, 1));
   });
 };
+var look = {
+  prado: { ground: "#93cb62", light: "rgba(164,214,106,.5)", dark: "rgba(118,182,82,.42)", fade: "rgba(140,200,90,0)", edge: "#6fa84a", road: "#e8cf9a", specks: ["#dcbd83", "#f2dfb4"], petals: ["#fffaf0", "#ffe08a", "#f3a0c0", "#c9b6f0"], heart: "#f08a3a", water: ["#e8cf9a", "#5bb3d8", "#6cc4e6", "#7fd0ee"], sky: "#8cc55c", tile: "#ffffff", ring: "#fffaf0", mapRoad: "#f0d9a6" },
+  pantano: { ground: "#7f9f5c", light: "rgba(150,176,98,.5)", dark: "rgba(84,120,78,.5)", fade: "rgba(120,150,90,0)", edge: "#5c7a45", road: "#c9a878", specks: ["#b08d5e", "#dcc095"], petals: ["#e9d8ff", "#c79be8", "#fff3b0", "#a7d98a"], heart: "#8d5bc0", water: ["#a98f5f", "#4b8f86", "#5aa597", "#6fbba6"], sky: "#76945a", tile: "#ffffff", ring: "#fffaf0", mapRoad: "#dcc095" },
+  nieve: { ground: "#e9f1f7", light: "rgba(255,255,255,.7)", dark: "rgba(190,210,230,.45)", fade: "rgba(226,236,245,0)", edge: "#b9cbdc", road: "#b99f86", specks: ["#9f856c", "#d3bda6"], petals: null, heart: null, water: ["#c9dbe8", "#9fd0e8", "#b4def1", "#d2eefa"], sky: "#dfe9f1", tile: "#4a7fc0", ring: "#3f78c8", mapRoad: "#b99f86" }
+};
+var wild = {
+  pantano: [
+    () => {
+      L("#6b5340", [[0, 0, 0], [0.12, 0.7, 0.05], [0, 1.3, 0]], [0.24, 0.16, 0.13]);
+      for (const [x, y, z, k] of [[0, 1.75, 0, 0.72], [0.45, 1.5, 0.15, 0.5], [-0.45, 1.5, -0.05, 0.52]]) E(k > 0.6 ? "#5f8a4e" : "#76a056", [x, y, z], [k, k * 0.62, k]);
+      ring(6, 0.66, (x, z, a, i) => spike(i % 2 ? "#76a056" : "#5f8a4e", [x, 1.62, z], 0.16, 0.75 + i % 3 * 0.12, [x * 0.25, -1, z * 0.25], 5));
+    },
+    () => {
+      L("#7a6552", [[0, 0, 0], [0.06, 0.8, 0], [-0.08, 1.7, 0.05]], [0.2, 0.13, 0.05]);
+      L("#7a6552", [[0.04, 0.8, 0], [0.5, 1.35, 0.1]], [0.09, 0.03]);
+      L("#7a6552", [[0, 1.05, 0], [-0.5, 1.5, -0.1]], [0.08, 0.03]);
+      E("#8d5bc0", [0.16, 0.32, 0.14], [0.13, 0.07, 0.13]);
+    },
+    () => {
+      for (const [x, z, h] of [[0, 0, 0.95], [0.18, 0.1, 0.75], [-0.17, 0.06, 0.8], [0.05, -0.17, 0.65]]) {
+        L("#7fa552", [[x, 0, z], [x * 1.4, h, z * 1.4]], [0.045, 0.03]);
+        L("#7b5136", [[x * 1.35, h * 0.85, z * 1.35], [x * 1.45, h * 1.12, z * 1.45]], [0.075, 0.07]);
+      }
+    },
+    () => {
+      for (const [x, z, k] of [[0, 0, 1], [0.32, 0.12, 0.65], [-0.22, 0.2, 0.5]]) {
+        L("#f3e6cc", [[x, 0, z], [x, 0.3 * k, z]], [0.1 * k, 0.08 * k]);
+        E("#a867c9", [x, 0.34 * k, z], [0.28 * k, 0.17 * k, 0.28 * k]);
+        E("#fffaf0", [x + 0.09 * k, 0.46 * k, z + 0.12 * k], 0.055 * k);
+      }
+    }
+  ],
+  nieve: [
+    () => {
+      L(p.wood2, [[0, 0, 0], [0.03, 0.8, 0]], [0.17, 0.13]);
+      for (let i = 0; i < 3; i++) {
+        spike(i % 2 ? "#4f8f76" : "#3f7d68", [0, 0.5 + i * 0.55, 0], 0.85 - i * 0.2, 1.05, [0, 1, 0], 11);
+        spike("#fbfdff", [0, 0.86 + i * 0.55, 0], 0.6 - i * 0.13, 0.74, [0, 1, 0], 11);
+      }
+    },
+    () => {
+      spike("#9aa3b5", [0, 0, 0], 0.95, 1.7, [0.08, 1, 0], 6);
+      spike("#fbfdff", [0.08, 0.95, 0], 0.46, 0.82, [0.08, 1, 0], 6);
+      spike("#8790a4", [0.6, 0, 0.3], 0.55, 0.95, [0.15, 1, 0.1], 5);
+      spike("#fbfdff", [0.68, 0.52, 0.34], 0.27, 0.46, [0.15, 1, 0.1], 5);
+    },
+    () => {
+      E("#fbfdff", [0, 0.14, 0], [0.5, 0.26, 0.42]);
+      E("#eaf3fa", [0.36, 0.1, 0.12], [0.3, 0.18, 0.28]);
+    },
+    () => {
+      E("#9aa3b5", [0, 0.14, 0], [0.36, 0.26, 0.3]);
+      E("#fbfdff", [0, 0.3, 0], [0.3, 0.13, 0.25]);
+    }
+  ]
+};
 var tree = (k) => {
   L(p.wood2, [[0, 0, 0], [0.03, 0.8, 0]], [0.17, 0.13]);
   if (k) for (let i = 0; i < 3; i++) spike(i % 2 ? p.leaf2 : p.leaf, [0, 0.5 + i * 0.55, 0], 0.85 - i * 0.2, 1.05, [0, 1, 0], 11);
@@ -1029,9 +1196,10 @@ var photo = (draws, size, ry = 0.45, up = 0.42) => {
   const s = new T2.Scene(), o2 = new T2.Group(), c = new T2.OrthographicCamera(-size / 2, size / 2, size / 2, -size / 2, 0.1, 60), d = new T2.DirectionalLight("#fff1dc", 2.4);
   d.position.set(-3, 5, 6);
   s.add(o2, d, new T2.HemisphereLight("#f4f7ff", "#b4c4a2", 2));
-  for (const [draw, y = 0, x = 0, z = 0] of draws) {
+  for (const [draw, y = 0, x = 0, z = 0, turned = [0, 0, 0]] of draws) {
     const m = mesh(shape(draw), o2);
     m.position.set(x, y, z);
+    m.rotation.set(...turned);
   }
   o2.rotation.y = ry;
   const q = new T2.Box3().setFromObject(o2).getCenter(new T2.Vector3());
@@ -1056,42 +1224,44 @@ for (const k of KINDS) for (const e in EVOS) {
 }
 for (const k in foes) {
   const m = foes[k];
-  ICON[k] = photo([[m.body], ...m.parts.map((q) => [q.draw, q.at[1], q.at[0], q.at[2]])], { duende: 1.5, lobo: 1.9, murcielago: 1.9, caballero: 1.8, ogro: 2.8, dragon: 4.6 }[k], k === "lobo" ? 0.8 : 0.4, 0.25);
+  ICON[k] = photo([[m.body], ...m.parts.filter((q) => q.stump === void 0).map((q) => [q.draw, q.at[1], q.at[0], q.at[2], q.turn])], { duende: 1.5, lobo: 1.9, murcielago: 1.9, caballero: 1.8, ogro: 2.8, dragon: 4.6, hidra: 4.7 }[k], k === "lobo" ? 0.8 : 0.4, 0.25);
 }
 document.body.prepend(canvas);
 renderer.setClearColor("#8cc55c", 1);
 var GROUND = { x: 60, z: 46, k: 34 };
+var skin = look.prado;
 var field = null;
 function paint(map) {
+  const W = look[map.look];
   const c = document.createElement("canvas");
   c.width = GROUND.x * GROUND.k;
   c.height = GROUND.z * GROUND.k;
   const x = c.getContext("2d"), P = (a, b) => [(a + GROUND.x / 2) * GROUND.k, (b + GROUND.z / 2) * GROUND.k];
-  x.fillStyle = "#93cb62";
+  x.fillStyle = W.ground;
   x.fillRect(0, 0, c.width, c.height);
-  for (let i = 0; i < 240; i++) {
+  for (let i = 0; i < 240 * map.big; i++) {
     const a = ran(0, c.width), b = ran(0, c.height), r = ran(40, 140), g2 = x.createRadialGradient(a, b, 0, a, b, r);
-    g2.addColorStop(0, Math.random() > 0.5 ? "rgba(164,214,106,.5)" : "rgba(118,182,82,.42)");
-    g2.addColorStop(1, "rgba(140,200,90,0)");
+    g2.addColorStop(0, Math.random() > 0.5 ? W.light : W.dark);
+    g2.addColorStop(1, W.fade);
     x.fillStyle = g2;
     x.fillRect(a - r, b - r, 2 * r, 2 * r);
   }
-  for (let i = 0; i < 150; i++) {
-    const [a, b] = P(ran(-18, 17), ran(-12, 13)), col = ["#fffaf0", "#ffe08a", "#f3a0c0", "#c9b6f0"][i % 4];
+  for (let i = 0; W.petals && i < 150 * map.big; i++) {
+    const [a, b] = P(ran(-18, 17) * map.big, ran(-12, 13) * map.big), col = W.petals[i % 4];
     x.fillStyle = col;
     for (let k = 0; k < 5; k++) {
       x.beginPath();
       x.arc(a + Math.cos(k * 1.257) * 3, b + Math.sin(k * 1.257) * 3, 2.3, 0, 7);
       x.fill();
     }
-    x.fillStyle = "#f08a3a";
+    x.fillStyle = W.heart;
     x.beginPath();
     x.arc(a, b, 1.7, 0, 7);
     x.fill();
   }
-  if (map.lake) {
-    const { rx, rz } = map.lake, [a, b] = P(map.lake.x, map.lake.z);
-    for (const [k, col] of [[0.55, "#e8cf9a"], [0.3, "#5bb3d8"], [0, "#6cc4e6"], [-0.5, "#7fd0ee"]]) {
+  for (const pool of map.lakes) {
+    const { rx, rz } = pool, [a, b] = P(pool.x, pool.z);
+    for (const [k, col] of [[0.55, W.water[0]], [0.3, W.water[1]], [0, W.water[2]], [-0.5, W.water[3]]]) {
       x.fillStyle = col;
       x.beginPath();
       for (let i = 0; i <= 40; i++) {
@@ -1103,7 +1273,24 @@ function paint(map) {
     x.strokeStyle = "rgba(255,255,255,.7)";
     x.lineWidth = 3;
     x.lineCap = "round";
-    for (const [u, v] of [[-0.9, -0.7], [0.3, 0.2], [-0.4, 1.1]]) {
+    if (map.look === "nieve") for (const q of [[-1.9, -0.5, -0.9, 0.2, -0.2, -0.1], [0.4, 0.8, 1.1, 0.1, 2, 0.4], [-0.2, -1.1, 0.5, -0.6, 1.3, -0.9]]) {
+      x.beginPath();
+      for (let i = 0; i < 6; i += 2) x.lineTo(a + q[i] * GROUND.k, b + q[i + 1] * GROUND.k);
+      x.stroke();
+    }
+    else if (map.look === "pantano") for (const [u, v, k] of [[-0.55, -0.35, 0.34], [-0.2, 0.25, 0.26], [0.5, -0.1, 0.38], [0.15, -0.5, 0.22]]) {
+      const cx = a + u * rx * GROUND.k, cy = b + v * rz * GROUND.k, k2 = k * GROUND.k;
+      x.fillStyle = "#79b850";
+      x.beginPath();
+      x.moveTo(cx, cy);
+      x.arc(cx, cy, k2, u, u + 5.6);
+      x.fill();
+      x.fillStyle = "#f3a0c0";
+      x.beginPath();
+      x.arc(cx, cy, k2 * 0.28, 0, 7);
+      x.fill();
+    }
+    else for (const [u, v] of [[-0.9, -0.7], [0.3, 0.2], [-0.4, 1.1]]) {
       x.beginPath();
       x.moveTo(a + u * GROUND.k, b + v * GROUND.k);
       x.quadraticCurveTo(a + (u + 0.35) * GROUND.k, b + (v - 0.14) * GROUND.k, a + (u + 0.7) * GROUND.k, b + v * GROUND.k);
@@ -1120,11 +1307,11 @@ function paint(map) {
       x.stroke();
     }
   };
-  stroke(2.1, "#6fa84a");
-  stroke(1.76, "#e8cf9a");
-  for (let i = 0; i < 1100; i++) {
+  stroke(2.1, W.edge);
+  stroke(1.76, W.road);
+  for (let i = 0; i < 1100 * map.big ** 2; i++) {
     const r = map.roads[i % map.roads.length], s = Math.floor(Math.random() * (r.length - 1)), u = Math.random(), a = r[s], b = r[s + 1], across = ran(-0.76, 0.76), wide = a[1] === b[1], [px, py] = P(a[0] + (b[0] - a[0]) * u + (wide ? 0 : across), a[1] + (b[1] - a[1]) * u + (wide ? across : 0));
-    x.fillStyle = Math.random() > 0.5 ? "#dcbd83" : "#f2dfb4";
+    x.fillStyle = W.specks[Math.random() > 0.5 ? 0 : 1];
     x.globalAlpha = 0.6;
     x.beginPath();
     x.ellipse(px, py, ran(2, 10), ran(2, 5), ran(0, 3), 0, 7);
@@ -1143,11 +1330,19 @@ function buildField(n) {
     o2.isInstancedMesh && o2.dispose();
   });
   field?.root.removeFromParent();
-  const map = MAPS[n], root2 = new T2.Group();
+  const map = MAPS[n], root2 = new T2.Group(), F = map.field, B2 = map.big;
+  Object.assign(GROUND, { x: 60 * B2, z: 46 * B2, k: B2 > 1 ? 25 : 34 });
+  GATE = map.gate;
+  skin = look[map.look];
+  renderer.setClearColor(skin.sky, 1);
+  tiles.material.color.set(skin.tile);
+  for (const m of reach.children) m.material.color.set(skin.ring);
+  Object.assign(sun.shadow.camera, { left: -20 * B2, right: 20 * B2, top: 17 * B2, bottom: -17 * B2, far: B2 > 1 ? 110 : 80 }).updateProjectionMatrix();
+  sun.position.set(-17, 29, 14.5).multiplyScalar(B2 > 1 ? 1.3 : 1);
   scene.add(root2);
   field = { n, root: root2 };
   const b = bump.clone();
-  b.repeat.set(11, 8.5);
+  b.repeat.set(11 * B2, 8.5 * B2);
   b.needsUpdate = true;
   const g2 = mesh(new T2.PlaneGeometry(GROUND.x, GROUND.z), root2, new T2.MeshStandardMaterial({ map: paint(map), roughness: 0.95, bumpMap: b, bumpScale: 4 }));
   g2.rotation.x = -H2;
@@ -1156,17 +1351,17 @@ function buildField(n) {
   c.position.set(GATE + 0.7, 0, map.castle);
   c.rotation.y = -H2;
   c.scale.setScalar(0.92);
-  const kinds = [["t0", () => slim(() => tree(0))], ["t1", () => slim(() => tree(1))], ["bush", () => slim(bush)], ["rock", () => slim(rock)]].map(([k, d]) => ({ geo: once(k, d), list: [] })), taken = [], dummy2 = new T2.Object3D();
+  const kinds = (wild[map.look]?.map((d, i) => [map.look + i, () => slim(d)]) ?? [["t0", () => slim(() => tree(0))], ["t1", () => slim(() => tree(1))], ["bush", () => slim(bush)], ["rock", () => slim(rock)]]).map(([k, d]) => ({ geo: once(k, d), list: [] })), taken = [], dummy2 = new T2.Object3D();
   let s = 97 + n * 13;
   const rnd2 = () => (s = s * 16807 % 2147483647) / 2147483647;
-  for (let i = 0; i < 2200 && taken.length < 200; i++) {
-    const big2 = i < 1400, x = -22 + rnd2() * 44, z = -15.5 + rnd2() * 31, inside = x > -13.6 && x < 15 && Math.abs(z) < 7.4;
+  for (let i = 0; i < 2200 * B2 && taken.length < 200 * B2; i++) {
+    const big2 = i < 1400 * B2, x = (-22 + rnd2() * 44) * B2, z = (-15.5 + rnd2() * 31) * B2, inside = x > F.x0 - 1.6 && x < GATE + 3.6 && Math.abs(z) < F.z1 + 1.4;
     if (inside) continue;
-    const front = z > 7 ? z < 9.6 : x < -13 && x > -15.2;
+    const front = z > F.z1 + 1 ? z < F.z1 + 3.6 : x < F.x0 - 1 && x > F.x0 - 3.2;
     if (big2 && front) continue;
     if (onRoad(map, x, z, big2 ? 1.3 : 0.6) || big2 && [1.2, 2.4].some((k) => onRoad(map, x, z - k, 0.7) || onRoad(map, x + k, z, 0.7))) continue;
     if (Math.hypot(x - GATE - 1.2, z - map.castle) < 4.2 || x > GATE - 1 && Math.abs(z - map.castle) < 2.6) continue;
-    if (map.lake && ((x - map.lake.x) / (map.lake.rx + 1.3)) ** 2 + ((z - map.lake.z) / (map.lake.rz + 1.3)) ** 2 < 1) continue;
+    if (inLake(map, x, z, 1.3)) continue;
     if (taken.some((q) => Math.hypot(q[0] - x, q[1] - z) < (big2 ? 1.55 : 1))) continue;
     taken.push([x, z]);
     kinds[big2 ? rnd2() > 0.5 ? 0 : 1 : rnd2() > 0.4 ? 2 : 3].list.push([x, z, (big2 ? 0.9 : 0.7) + rnd2() * 0.4, rnd2() * 6]);
@@ -1242,8 +1437,9 @@ var burst = (x, y, z, n, force, color, glow, size = 1) => {
 var herds = {};
 for (const k in foes) {
   const m = foes[k];
-  herds[k] = { m, parts: [{ geo: shape(m.body), at: [0, 0, 0] }, ...m.parts.map((q) => ({ ...q, geo: shape(q.draw) }))].map((q) => ({ ...q, swarm: swarm(k === "dragon" ? 6 : 70, q.geo, clay, true) })) };
+  herds[k] = { m, parts: [{ geo: shape(m.body), at: [0, 0, 0] }, ...m.parts.map((q) => ({ ...q, geo: q.key ? once("foe" + q.key, q.draw) : shape(q.draw) }))].map((q) => ({ ...q, swarm: swarm(FOES[k].boss ? 6 : 70, q.geo, clay, true) })) };
 }
+herds.cabeza = { m: { size: 1.3 }, parts: [{ at: [0, 0, 0], swarm: swarm(20, shape(() => at([0, 0.2, 0], [0, 0, 0], 1.08, hydraHead)), clay, true) }] };
 var root = new T2.Object3D();
 var limb = new T2.Object3D();
 root.add(limb);
@@ -1259,8 +1455,19 @@ function drawFoe(kind, v, x, y, z, color, fall = 0) {
   for (const q of parts2) {
     const w = q.swarm;
     if (w.count >= w.instanceMatrix.count) continue;
+    let size = 1;
+    if (q.neck !== void 0 || q.stump !== void 0) {
+      const i = q.neck ?? q.stump, h = v.heads?.[i], grown = v.grown?.[i] ?? 1;
+      if (q.neck !== void 0) size = grown;
+      else if (!h || grown > 0.6 || h.burnt !== q.burnt) continue;
+      if (size < 0.02) continue;
+    }
     limb.position.set(...q.at);
-    limb.rotation.set(q.swing ? Math.sin(v.step) * q.swing * (1 - fall) : 0, 0, q.flap ? Math.sin(v.step * (kind === "dragon" ? 0.55 : 1.3)) * 0.6 * q.flap : 0);
+    limb.scale.setScalar(size);
+    if (q.turn) {
+      const i = q.neck ?? 0, bite = q.neck === void 0 ? 0 : Math.max(0, v.bite?.[i] ?? 0), sway = q.neck === void 0 ? 0 : 1 - fall;
+      limb.rotation.set(Math.sin(v.step * 0.5 + i * 1.7) * 0.09 * sway + Math.sin(bite * Math.PI) * 0.55, q.turn[1] + Math.sin(v.step * 0.37 + i * 2.3) * 0.16 * sway, q.turn[2] + Math.sin(v.step * 0.43 + i * 1.1) * 0.08 * sway, "YXZ");
+    } else limb.rotation.set(q.swing ? Math.sin(v.step) * q.swing * (1 - fall) : 0, 0, q.flap ? Math.sin(v.step * (kind === "dragon" ? 0.55 : 1.3)) * 0.6 * q.flap : 0, "XYZ");
     limb.updateMatrix();
     dummy.matrix.multiplyMatrices(root.matrix, limb.matrix);
     w.setMatrixAt(w.count, dummy.matrix);
@@ -1311,7 +1518,7 @@ pad.rotation.x = -H2;
 pad.position.y = 0.045;
 pad.visible = false;
 scene.add(pad);
-var tiles = swarm(260, new T2.PlaneGeometry(0.93, 0.93).rotateX(-H2), ringMat("#ffffff", 0.4));
+var tiles = swarm(700, new T2.PlaneGeometry(0.93, 0.93).rotateX(-H2), ringMat("#ffffff", 0.4));
 var sights = new T2.Group();
 {
   const a = new T2.Mesh(new T2.CircleGeometry(1, 60), ringMat("#ffd23f", 0.35)), b = new T2.Mesh(new T2.RingGeometry(0.93, 1.02, 60), ringMat("#fff3b0", 1));
@@ -1330,10 +1537,10 @@ var spot = null;
 var chosen = null;
 function grid(on) {
   tiles.count = 0;
-  if (on) for (let i = FIELD.x0 - 1; i <= FIELD.x1; i++) for (let j = FIELD.z0 - 1; j <= FIELD.z1; j++) {
+  if (on) for (let i = g.M.field.x0 - 1; i <= g.M.field.x1; i++) for (let j = g.M.field.z0 - 1; j <= g.M.field.z1; j++) {
     const x = i + 0.5, z = j + 0.5;
     if (onRoad(g.M, x, z, 0.1)) continue;
-    const lake = g.M.lake, wet = lake && ((x - lake.x) / (lake.rx + 0.4)) ** 2 + ((z - lake.z) / (lake.rz + 0.4)) ** 2 < 1, full = wet || g.towers.some((t) => Math.abs(t.x - x) < 1 && Math.abs(t.z - z) < 1);
+    const wet = inLake(g.M, x, z, 0.4), full = wet || g.towers.some((t) => Math.abs(t.x - x) < 1 && Math.abs(t.z - z) < 1);
     stamp(tiles, x, 0.035, z, 1, full ? "#ff5a4a" : "#ffffff");
   }
   flush([tiles]);
@@ -1511,7 +1718,7 @@ function hud() {
   if (demo || !g) return;
   put("lives", HEART + g.lives);
   put("money", COIN + g.money);
-  put("count", `Oleada ${g.wave + (g.phase === "build" ? 1 : 0)}${g.wave < LAST || g.phase !== "build" && g.wave === LAST ? `/${LAST}` : ""}`);
+  put("count", `<span class="w">Oleada&nbsp;</span>${g.wave + (g.phase === "build" ? 1 : 0)}${g.wave < LAST || g.phase !== "build" && g.wave === LAST ? `/${LAST}` : ""}`);
   KINDS.forEach((k, i) => {
     const b2 = $("tray").children[i];
     b2.classList.toggle("poor", g.money < TOWERS[k].cost[0]);
@@ -1546,6 +1753,11 @@ function hud() {
   if (c) put("boltup", `Mejorar ${cost(c)}`);
   $("bolt").setAttribute("aria-label", b.lv ? "Lanzar el rayo" : `Comprar el rayo, ${c} monedas`);
 }
+var warned = false;
+var headAt = (f, i) => {
+  const [nx, ny, nz, roll] = NECKS[i], s = foes.hidra.size, a = f.v?.ry ?? Math.atan2(f.dx, f.dz), x = (nx - Math.sin(roll) * 1.8) * s, z = (nz + 0.6) * s;
+  return [f.x + x * Math.cos(a) + z * Math.sin(a), (ny + Math.cos(roll) * 1.8) * s, f.z - x * Math.sin(a) + z * Math.cos(a)];
+};
 var ON = {
   build({ t }) {
     show(t);
@@ -1595,7 +1807,8 @@ var ON = {
   },
   wave({ n }) {
     if (demo) return;
-    say(n === LAST ? "¡Viene el dragón!" : `¡Oleada ${n}!`);
+    const w = wave(n);
+    say(w.hidra ? "¡Llega la hidra!" : w.dragon ? "¡Viene el dragón!" : `¡Oleada ${n}!`);
     sfx.horn();
     hud();
   },
@@ -1614,18 +1827,53 @@ var ON = {
   },
   kill({ f }) {
     corpses.push({ kind: f.kind, v: f.v ?? { ry: 0, step: 0 }, x: f.x, y: f.F.fly ?? 0, z: f.z, t: 0 });
-    burst(f.x, 0.7 + (f.F.fly ?? 0), f.z, f.kind === "dragon" ? 50 : f.kind === "ogro" ? 18 : 8, f.kind === "dragon" ? 4 : 1.7, "#fff3df");
+    burst(f.x, 0.7 + (f.F.fly ?? 0), f.z, f.F.boss ? 50 : f.kind === "ogro" ? 18 : 8, f.F.boss ? 4 : 1.7, "#fff3df");
     for (let i = 0; i < Math.min(8, 1 + f.F.pay / 8 | 0); i++) prizes.push({ x: f.x + ran(-0.3, 0.3), y: 1 + (f.F.fly ?? 0), z: f.z + ran(-0.3, 0.3), vy: ran(3, 4.4), r: ran(0, 6), t: -i * 0.04 });
     const [x, y] = screen(f.x, 2 + (f.F.fly ?? 0), f.z);
     float(`+${f.F.pay}`, x, y);
     sfx.kill(f.kind);
-    if (f.kind === "dragon" && !demo) confetti();
+    if (f.F.boss && !demo) confetti();
     hud();
   },
   boom({ x, z, r, lv }) {
     burst(x, 0.2, z, 12, 2 + r, "#b9a58a", false, 1.3);
     if (lv === 3) burst(x, 0.3, z, 14, 2.4, "#ff8a1f", true, 1.4);
     sfx.boom();
+  },
+  head({ f, i, left }) {
+    const [x, y, z] = headAt(f, i), side = NECKS[i][0] * 2;
+    corpses.push({ kind: "cabeza", v: { ry: f.v?.ry ?? 0, step: 0 }, x: x + side * (f.v ? Math.cos(f.v.ry) : 0) * 0.3, y: y - 0.4, z: z - side * (f.v ? Math.sin(f.v.ry) : 0) * 0.3, t: -0.25 });
+    burst(x, y, z, 20, 2.4, "#8fe0a0", true, 1);
+    burst(x, y - 0.5, z, 10, 1.8, "#fff3df");
+    if (demo) return;
+    sfx.head();
+    if (left && !warned) {
+      warned = true;
+      note("¡Volverá a crecer! Quema el cuello con el rayo o con una catapulta de nivel 3", 6);
+    }
+    shake = Math.max(shake, 0.16);
+    if (left) float(left === 1 ? "¡Queda 1!" : `¡Quedan ${left}!`, ...screen(x, y + 0.6, z), "#c9f7b0");
+  },
+  regrow({ f, i }) {
+    const [x, y, z] = headAt(f, i);
+    burst(x, y - 1.2, z, 18, 2, "#8fe0a0", true, 0.9);
+    if (demo) return;
+    sfx.grow();
+    float("¡Otra vez!", ...screen(x, y + 0.6, z), "#e6b8ff");
+  },
+  sear({ f }) {
+    const [x, y, z] = headAt(f, 4);
+    burst(x, y - 1.2, z, 20, 2.2, "#ff8a1f", true, 1);
+    if (!demo) float("¡Quemado!", ...screen(x, y + 0.4, z), "#ffc27a");
+  },
+  venom({ f, t, i }) {
+    const from = headAt(f, i);
+    if (f.v) f.v.bite[i] = 1;
+    for (let k = 0; k < 14; k++) after(0.12 + k * 0.022, () => {
+      const d = 0.75;
+      bits.push({ x: from[0], y: from[1], z: from[2], vx: (t.x - from[0]) / d + ran(-0.4, 0.4), vy: 1 + ran(-0.4, 0.4), vz: (t.z - from[2]) / d + ran(-0.4, 0.4), r: ran(0.12, 0.24), t: 0, color: ["#9be04a", "#c8f56a", "#5fbf4a"][k % 3], glow: true });
+    });
+    sfx.spit();
   },
   ice({ x, z, r }) {
     burst(x, 0.8, z, r ? 12 : 4, r ? 2.2 : 1, "#a9ecff", true, 0.8);
@@ -1874,11 +2122,21 @@ var sfx = {
     noise(0.35, "lowpass", 800, 90, 0.5);
     tone(110, 50, 0.25, "sine", 0.2);
   },
-  kill: (k) => often("kill", 50, () => k === "dragon" ? sfx.roar() : tone(k === "ogro" ? 200 : 520, k === "ogro" ? 70 : 240, 0.16, "triangle", 0.13)),
+  kill: (k) => often("kill", 50, () => FOES[k].boss ? sfx.roar() : tone(k === "ogro" ? 200 : 520, k === "ogro" ? 70 : 240, 0.16, "triangle", 0.13)),
   breach: () => {
     tone(300, 110, 0.35, "sawtooth", 0.11);
     noise(0.3, "lowpass", 1200, 200, 0.4);
   },
+  head: () => {
+    noise(0.22, "bandpass", 700, 2600, 0.35);
+    tone(420, 90, 0.3, "sawtooth", 0.1);
+    tune([659, 880], 0.08, "triangle", 0.12);
+  },
+  grow: () => tune([196, 262, 330, 440], 0.06, "sawtooth", 0.05),
+  spit: () => often("spit", 90, () => {
+    noise(0.22, "bandpass", 2400, 700, 0.2);
+    tone(520, 180, 0.2, "sine", 0.08);
+  }),
   roar: () => {
     tone(150, 55, 0.8, "sawtooth", 0.13);
     noise(0.8, "lowpass", 1400, 200, 0.4);
@@ -1902,7 +2160,8 @@ function resize() {
   RIGHT.set(ca, 0, sa);
   UP.set(sa * se, ce, -ca * se);
   let r0 = 99, r1 = -99, u0 = 99, u1 = -99;
-  for (const x of [tall ? -13.2 : -12.8, tall ? GATE + 0.2 : GATE + 1.9]) for (const z of [-7, 7]) for (const y of [0, z < 0 && !tall ? 2.6 : 0]) {
+  const F = (g?.M ?? MAPS[0]).field;
+  for (const x of [F.x0 - (tall ? 1.2 : 0.8), tall ? GATE + 0.2 : GATE + 1.9]) for (const z of [F.z0 - 1, F.z1 + 1]) for (const y of [0, z < 0 && !tall ? 2.6 : 0]) {
     const r = x * ca + z * sa, u = x * sa * se + y * ce - z * ca * se;
     r0 = Math.min(r0, r);
     r1 = Math.max(r1, r);
@@ -1941,7 +2200,7 @@ var ground = (x, y) => {
 };
 function scale(k, x, y) {
   const was = ground(x, y);
-  zoom = clamp2(zoom * k, 1, 2.4);
+  zoom = clamp2(zoom * k, 1, 2.4 * (g?.M.big ?? 1));
   aimCamera();
   const now = ground(x, y);
   if (was && now) {
@@ -2253,7 +2512,7 @@ addEventListener("keydown", (e) => {
   } else if (picked && spot && /^Arrow/.test(e.code)) {
     e.preventDefault();
     const d = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.code];
-    hover(clamp2(spot.x + d[0], FIELD.x0, FIELD.x1), clamp2(spot.z + d[1], FIELD.z0, FIELD.z1), 0.4);
+    hover(clamp2(spot.x + d[0], g.M.field.x0, g.M.field.x1), clamp2(spot.z + d[1], g.M.field.z0, g.M.field.z1), 0.4);
   } else if (picked && spot && e.code === "Enter") {
     e.preventDefault();
     if (!place()) note("Ahí no cabe");
@@ -2340,9 +2599,26 @@ function tick(dt) {
     v.ry += Math.atan2(Math.sin(want - v.ry), Math.cos(want - v.ry)) * Math.min(1, move * 9);
     v.step += move * f.slow * (f.F.fly ? 9 : 4.5 + f.F.speed * 3);
     v.flash -= dt;
+    if (f.heads) {
+      v.heads = f.heads;
+      v.grown ??= f.heads.map((h) => h.hp > 0 ? 1 : 0);
+      v.bite ??= f.heads.map(() => 0);
+      f.heads.forEach((h, i) => {
+        v.grown[i] = h.hp > 0 ? Math.min(1, v.grown[i] + move * 1.6) : 0;
+        v.bite[i] = Math.max(0, v.bite[i] - move * 2.2);
+      });
+    }
     const up = f.F.fly ? f.F.fly + Math.sin(v.step * 0.4) * 0.15 : Math.abs(Math.sin(v.step)) * (f.kind === "lobo" ? 0.14 : 0.06);
     drawFoe(f.kind, v, f.x, up, f.z, v.flash > 0 ? flashCol : f.cold > 0 ? coldCol : white);
-    if (f.hp < f.full || f.kind === "dragon") {
+    if (f.heads) {
+      const w = 0.62, y = up + foes.hidra.tall * foes.hidra.size + 0.75;
+      f.heads.forEach((h, i) => {
+        v2.set(f.x, y, f.z).addScaledVector(RIGHT, (i - f.heads.length / 2) * (w + 0.06));
+        stamp(bars[0], v2.x - RIGHT.x * 0.04, v2.y, v2.z - RIGHT.z * 0.04, [w + 0.08, 0.26, 1], null, camera.quaternion);
+        const u = h.hp > 0 ? h.hp / h.full : h.burnt || h.again ? 0 : 1 - h.cut / f.F.regrow.time;
+        if (u > 0) stamp(bars[1], v2.x, v2.y, v2.z, [Math.max(0.02, w * u), 0.15, 1], h.hp <= 0 ? "#c79be8" : u > 0.5 ? "#6fd35a" : u > 0.25 ? "#f5b030" : "#f0483a", camera.quaternion);
+      });
+    } else if (f.hp < f.full || f.kind === "dragon") {
       const m = foes[f.kind], w = f.kind === "dragon" ? 2.2 : f.kind === "ogro" ? 1.3 : 0.85, y = up + m.tall * m.size + 0.25, u = f.hp / f.full;
       v2.set(f.x, y, f.z).addScaledVector(RIGHT, -w / 2);
       stamp(bars[0], v2.x - RIGHT.x * 0.05, v2.y, v2.z - RIGHT.z * 0.05, [w + 0.1, 0.2, 1], null, camera.quaternion);
@@ -2350,8 +2626,11 @@ function tick(dt) {
     }
     if (f.cold > 0 && Math.random() < dt * 3) bits.push({ x: f.x + ran(-0.3, 0.3), y: up + ran(0.3, 1.2), z: f.z + ran(-0.3, 0.3), vx: 0, vy: 0.8, vz: 0, r: 0.07, t: 0.3, color: "#dff6ff", glow: true });
   }
-  corpses = corpses.filter((c) => (c.t += dt * 2.2) < 1);
-  for (const c of corpses) drawFoe(c.kind, c.v, c.x, c.y * (1 - c.t) + Math.sin(c.t * Math.PI) * 0.7, c.z, white, c.t);
+  corpses = corpses.filter((c) => (c.t += dt * (c.kind === "cabeza" ? 1.5 : 2.2)) < 1);
+  for (const c of corpses) {
+    const u = Math.max(0, c.t);
+    drawFoe(c.kind, c.v, c.x, c.y * (1 - u * u) + Math.sin(u * Math.PI) * 0.7, c.z, white, u);
+  }
   for (const [t, v] of views) {
     v.pop = Math.min(1, v.pop + dt * 3.4);
     const k = v.pop, e = k < 1 ? 1 + 2.2 * (k - 1) ** 3 + 1.2 * (k - 1) ** 2 : 1;
@@ -2368,7 +2647,7 @@ function tick(dt) {
     }
     if (v.arm) v.arm.rotation.x = v.fired < 0.14 ? mix(-0.95, 0.45, v.fired / 0.14) : mix(0.45, -0.95, Math.min(1, (v.fired - 0.14) / 1.1));
     if (t.burnt > 0) {
-      for (let i = 0; i < 2; i++) if (Math.random() < dt * 26) bits.push({ x: t.x + ran(-0.6, 0.6), y: towers[t.kind].top[t.lv - 1] + ran(-0.4, 0.4), z: t.z + ran(-0.6, 0.6), vx: 0, vy: 2.6, vz: 0, r: ran(0.12, 0.24), t: 0.25, color: ["#ff8a1f", "#ffd23f", "#6d6a70"][i + (Math.random() > 0.6 ? 1 : 0)], glow: true, rise: true });
+      for (let i = 0; i < 2; i++) if (Math.random() < dt * 26) bits.push({ x: t.x + ran(-0.6, 0.6), y: towers[t.kind].top[t.lv - 1] + ran(-0.4, 0.4), z: t.z + ran(-0.6, 0.6), vx: 0, vy: 2.6, vz: 0, r: ran(0.12, 0.24), t: 0.25, color: (t.venom ? ["#9be04a", "#c8f56a", "#5d7a4a"] : ["#ff8a1f", "#ffd23f", "#6d6a70"])[i + (Math.random() > 0.6 ? 1 : 0)], glow: true, rise: true });
     }
   }
   for (const s of g.shots) {
@@ -2393,7 +2672,7 @@ function tick(dt) {
       stamp(shots.virote, x, y, z, (1 + s.lv * 0.12) * big(s), null, dummy.quaternion.clone());
       continue;
     }
-    const top = (s.f.F.fly ?? 0) + (s.f.kind === "ogro" ? 1.2 : 0.7);
+    const top = (s.f.F.fly ?? 0) + (s.f.kind === "hidra" ? 1.9 : s.f.kind === "ogro" ? 1.2 : 0.7);
     y = mix(from, top, s.u) + (s.kind === "flecha" ? Math.sin(s.u * Math.PI) * 0.35 : 0);
     if (s.kind === "hielo") {
       stamp(shots.hielo, x, y, z, (1 + s.lv * 0.25) * big(s));
@@ -2477,7 +2756,7 @@ function frame(now) {
     if (frames === 1199 && slow > 600) sun.castShadow = false;
   }
 }
-var roadsOf = (m) => `<svg class="map" viewBox="-14 -8 28 16" aria-hidden="true"><rect x="-14" y="-8" width="28" height="16" fill="#93cb62"/>${m.lake ? `<ellipse cx="${m.lake.x}" cy="${m.lake.z}" rx="${m.lake.rx}" ry="${m.lake.rz}" fill="#6cc4e6"/>` : ""}${m.roads.map((r) => `<path d="M${r.map((q) => q.join(" ")).join("L")}" fill="none" stroke="#f0d9a6" stroke-width="1.900" stroke-linejoin="round"/>`).join("")}<path d="M10.500 ${m.castle - 1.8}h3.500v3.600h-3.500z" fill="#e0463c"/></svg>`;
+var roadsOf = (m) => `<svg class="map" viewBox="${m.big > 1 ? "-20 -11.4 40 22.800" : "-14 -8 28 16"}" aria-hidden="true"><rect x="-20" y="-12" width="40" height="24" fill="${look[m.look].ground}"/>${m.lakes.map((l) => `<ellipse cx="${l.x}" cy="${l.z}" rx="${l.rx}" ry="${l.rz}" fill="${look[m.look].water[2]}"/>`).join("")}${m.roads.map((r) => `<path d="M${r.map((q) => q.join(" ")).join("L")}" fill="none" stroke="${look[m.look].mapRoad}" stroke-width="1.900" stroke-linejoin="round"/>`).join("")}<path d="M${m.gate - 0.9} ${m.castle - 1.8 * m.big}h${3.5 * m.big}v${3.6 * m.big}h${-3.5 * m.big}z" fill="#e0463c"/></svg>`;
 function menu() {
   $("maps").innerHTML = MAPS.map((m, i) => `<button aria-pressed="${store.map === i}">${roadsOf(m)}${m.name}<span class="mini" role="img" aria-label="${store.best[i + "-" + store.level] ?? 0} de 3 estrellas">${[1, 2, 3].map((k) => STAR(k <= (store.best[i + "-" + store.level] ?? 0))).join("")}</span></button>`).join("");
   $("levels").innerHTML = LEVELS.map((l, i) => `<button aria-pressed="${store.level === i}">${l.name}</button>`).join("");
@@ -2496,7 +2775,7 @@ function menu() {
   $("again").hidden = !s;
   if (s) $("again").textContent = `Seguir: ${MAPS[s.map].name}, oleada ${s.wave + 1}`;
 }
-var SHOWN = [[["arqueros", -11, 0, 2], ["mago", -7, -1, 2], ["catapulta", -4, -1, 2], ["ballesta", 1, 1, 3], ["arqueros", -5, -6, 1], ["catapulta", 6, 1, 1]], [["arqueros", 5, -4, 2], ["catapulta", 0, -3, 2], ["mago", -6, 1, 2], ["ballesta", -3, 1, 3], ["arqueros", 9, -3, 2]], [["arqueros", -8, -3, 2], ["mago", -4, -3, 2], ["ballesta", 3, 1, 3], ["catapulta", -2, 3, 2], ["arqueros", 3, -3, 2]]];
+var SHOWN = [[["arqueros", -11, 0, 2], ["mago", -7, -1, 2], ["catapulta", -4, -1, 2], ["ballesta", 1, 1, 3], ["arqueros", -5, -6, 1], ["catapulta", 6, 1, 1]], [["arqueros", 5, -4, 2], ["catapulta", 0, -3, 2], ["mago", -6, 1, 2], ["ballesta", -3, 1, 3], ["arqueros", 9, -3, 2]], [["arqueros", -8, -3, 2], ["mago", -4, -3, 2], ["ballesta", 3, 1, 3], ["catapulta", -2, 3, 2], ["arqueros", 3, -3, 2]], [["arqueros", -12, -4, 2], ["catapulta", -6, -4, 2], ["mago", -7, 0, 2], ["ballesta", 5, -2, 3], ["arqueros", 5, 3, 2], ["catapulta", 10, 2, 2], ["ballesta", -1, 0, 2], ["arqueros", 12, -6, 1]], [["arqueros", -8, -4, 2], ["mago", -12, 1, 2], ["ballesta", -7, 0, 3], ["catapulta", 3, 1, 2], ["arqueros", 3, 4, 2], ["ballesta", 9, -3, 2], ["catapulta", 3, -5, 2], ["arqueros", 14, 1, 2]]];
 function attract() {
   load({ save: { map: store.map, level: 0, money: 0, lives: 999, wave: 3 + Math.floor(Math.random() * 5), towers: SHOWN[store.map].map((t) => [...t, 0]) }, map: store.map, level: 0 });
   g.call();
@@ -2517,6 +2796,7 @@ function begin(s) {
   audio.resume?.();
   demo = false;
   paused = false;
+  warned = false;
   learnt = s ? { build: true, call: s.wave > 0, up: s.wave > 2 } : {};
   tries = 0;
   noteUntil = 0;
