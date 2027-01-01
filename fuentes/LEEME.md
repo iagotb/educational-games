@@ -19,3 +19,5 @@
 | `input.js`, `menu.js`, `choice.js`, `sound.js` | Controles, menú, opciones guardadas y sonido |
 | `state.js` | Estado compartido de la partida |
 | `pagina.html` | HTML y estilos; `<!--JUEGO-->` marca dónde va el código |
+
+En el modo «Juntos» (`st.pair`) hay dos jugadores en el mismo equipo: `g.lead[0]` va con el teclado y `g.lead[1]`, con el ratón.

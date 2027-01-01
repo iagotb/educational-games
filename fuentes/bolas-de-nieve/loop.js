@@ -25,11 +25,11 @@ import {
   SIZE,
 } from "./stage.js";
 import { pose } from "./puppet.js";
-import { myColor, meRing, power, goalRing, crateRing, hitRing } from "./battle.js";
+import { tint2, auras, drivers, driving, standing, goalRing, crateRing, hitRings } from "./battle.js";
 import { dial, ON } from "./events.js";
 import { camAngle, resize, look, screen } from "./camera.js";
 import { lift, avalanche } from "./slope.js";
-import { arrows, steer } from "./input.js";
+import { arrows, pointer, steer } from "./input.js";
 import { talk, waitOther } from "./versus.js";
 
 export function tick(dt) {
@@ -48,10 +48,11 @@ export function tick(dt) {
   for (let e of list) ON[e.type]?.(e);
   st.duel && talk();
   let lead =
-      st.g.L.far && st.g.me?.x !== void 0 && !st.g.march ? Math.max(0, Math.min(st.g.x1 - FIELD.x1, st.g.me.x + 4)) : 0,
+      st.g.L.far && st.g.me?.x !== void 0 && !st.g.march ? Math.max(0, Math.min(st.g.x1 - FIELD.x1, middle("x", 4))) : 0,
     gap = st.ox + lead - st.focus;
   ((st.focus += Math.sign(gap) * Math.min(Math.abs(gap), dt * Math.min(9, 0.4 + Math.abs(gap) * 1.7))),
     followZ(dt),
+    fit(dt),
     look(),
     avalanche(),
     steer());
@@ -73,7 +74,7 @@ export function tick(dt) {
       b.mesh.position.set(b.x + st.ox, b.y + lift(b.x + st.ox), b.z),
       (b.puff = (b.puff ?? 0) - dt) <= 0 &&
         ((b.puff = 0.025),
-        st.tail.push({ x: b.x + st.ox, y: b.y, z: b.z, t: 0, c: b.team ? GANG[st.g.L.id].ui : myColor() })),
+        st.tail.push({ x: b.x + st.ox, y: b.y, z: b.z, t: 0, c: b.team ? GANG[st.g.L.id].ui : tint2(st.g.kids[b.by]) })),
       (b.seen = st.clock),
       flying.add(b));
   for (let b of flying) (b.gone || b.seen !== st.clock) && (b.mesh.removeFromParent(), flying.delete(b));
@@ -142,35 +143,41 @@ export function tick(dt) {
           y + lift(q.x + st.ox, q.z),
           q.z + rz * u,
           0.115,
-          i < k.hp ? (k.team ? GANG[st.g.L.id].ui : st.us === "fox" ? "#ff6a2a" : GANG[st.us].ui) : "#ffffff",
+          i < k.hp ? (k.team ? GANG[st.g.L.id].ui : st.pair ? (driving(k) ? tint2(k) : "#ffd23f") : st.us === "fox" ? "#ff6a2a" : GANG[st.us].ui) : "#ffffff",
         );
       }
     }
   ((pips.count = n),
     (pips.instanceMatrix.needsUpdate = !0),
     pips.instanceColor && (pips.instanceColor.needsUpdate = !0));
-  let m = st.g.me;
-  if (((meRing.visible = power.visible = st.live && m?.hp > 0), meRing.visible)) {
+  auras.forEach(({ base: meRing, power, tag }, i) => {
+    let m = drivers()[i];
+    meRing.visible = power.visible = st.live && m?.hp > 0;
+    tag.visible = st.pair && meRing.visible;
+    if (!meRing.visible) return;
     let base = lift(m.x + st.ox, m.z),
       worn = m.tired > 0,
       u = worn ? 1 - m.tired / ARM.tired : m.power,
       sway = (power.shake = Math.max(0, (power.shake ?? 0) - dt)) > 0 ? Math.sin(st.clock * 60) * 0.1 : 0;
-    for (let r of [meRing, power])
+    // En «Juntos», el aro de color avisa en rojo a quien están apuntando.
+    let warn = st.pair && !m.duck && threatened(m) && Math.sin(st.clock * 20) > 0;
+    tag.material.color.set(warn ? "#ff3b30" : tint2(m));
+    for (let r of [meRing, power, tag])
       (r.position.set(m.x + (m.slip ?? 0) + st.ox + sway, 0.06 + base, m.z + m.lean), r.scale.setScalar(1 + Math.sin(st.clock * 5) * 0.04));
     ((power.position.y = 0.08 + base),
       power.geometry.setDrawRange(0, 0),
       (power.arc = u),
-      dial(u),
-      power.material.color.set(worn ? "#8d97ab" : u < 0.35 ? "#ff3b30" : "#ff8a1f"));
-  }
-  if (
-    (goalRing.t > 0 &&
-      ((goalRing.t -= dt),
-      (goalRing.material.opacity = Math.min(1, goalRing.t * 3)),
-      goalRing.scale.setScalar(1.3 - goalRing.t * 0.5),
-      (goalRing.visible = goalRing.t > 0)),
-    hitRing.t > 0)
-  ) {
+      dial(power, u),
+      power.material.color.set(worn ? "#8d97ab" : u < 0.35 ? "#ff3b30" : st.pair ? tint2(m) : "#ff8a1f"));
+  });
+  goalRing.t > 0 &&
+    ((goalRing.t -= dt),
+    goalRing.material.color.set(st.pair ? tint2(st.g.lead[1]) : "#ff8a1f"),
+    (goalRing.material.opacity = Math.min(1, goalRing.t * 3)),
+    goalRing.scale.setScalar(1.3 - goalRing.t * 0.5),
+    (goalRing.visible = goalRing.t > 0));
+  for (let hitRing of hitRings) {
+    if (!(hitRing.t > 0)) continue;
     hitRing.t -= dt;
     let w = hitRing.who;
     (hitRing.position.set(w.x + (w.slip ?? 0) + st.ox, 0.07 + lift(w.x + st.ox, w.z), w.z + w.lean),
@@ -187,13 +194,41 @@ export function tick(dt) {
       crateRing.position.set(st.crate.position.x, 0.06 + up, st.crate.position.z)),
     !st.demo)
   ) {
-    let aimed =
-      (st.live && !m.duck && st.g.kids.some((k) => k.team && k.state === "aim" && k.at === m)) ||
-      (st.live && !m.duck && !!st.g.danger?.(m, 1.6)) ||
-      (st.live && st.duel && !m.duck && st.g.balls.some((b) => b.team && st.g.kids[b.by]?.at === m));
+    let m = drivers()[pointer()],
+      aimed = st.live && m?.hp > 0 && !m.duck && threatened(m);
     ($("duck").classList.toggle("now", aimed), $("duck").setAttribute("aria-pressed", !!m?.duck), teach(aimed));
   }
   spy();
+}
+
+// ¿Le apuntan, o le va a caer algo encima?
+function threatened(m) {
+  return (
+    st.g.kids.some((k) => k.team && k.state === "aim" && k.at === m) ||
+    !!st.g.danger?.(m, 1.6) ||
+    (!!st.duel && st.g.balls.some((b) => b.team && st.g.kids[b.by]?.at === m))
+  );
+}
+
+// Punto medio de los jugadores en pie, algo por delante si van juntos.
+function middle(axis, front = 0) {
+  let all = standing().map((k) => k[axis]),
+    a = Math.min(...all),
+    b = Math.max(...all);
+  return (a + b) / 2 + Math.max(0, front - (b - a) / 2);
+}
+
+// En «Juntos», la cámara se aleja lo justo para que se vea a los dos.
+function fit(dt) {
+  let to = 1;
+  if (st.pair && st.live)
+    for (let k of standing()) {
+      let [x, y] = screen(k.x + st.ox, 1, k.z),
+        off = Math.max(Math.abs((x / innerWidth) * 2 - 1) / 0.86, Math.abs((y / innerHeight) * 2 - 1) / 0.72);
+      to = Math.min(to, st.zoom / off);
+    }
+  st.zoom += (Math.max(0.55, to) - st.zoom) * Math.min(1, dt * 3);
+  Math.abs(st.zoom - 1) < 1e-3 && (st.zoom = 1);
 }
 
 // La cámara solo se mueve a lo ancho cuando el jugador se mete en un jardín.
@@ -201,7 +236,8 @@ function followZ(dt) {
   let z = 0,
     m = st.g.me;
   if (st.g.wide && !st.demo && !st.g.march && m?.z !== void 0) {
-    z = m.z - Math.max(-2.4, Math.min(2.4, m.z));
+    let at = middle("z");
+    z = at - Math.max(-2.4, Math.min(2.4, at));
     z = Math.max(st.g.z0 - FIELD.z0, Math.min(st.g.z1 - FIELD.z1, z * 1.4));
   }
   let gap = z - st.focusZ;
@@ -214,7 +250,7 @@ function spy() {
     n = 0;
   if (st.live && st.g.wide)
     for (let p of st.rivals) {
-      if (p.k.hp <= 0 || !st.g.near(p.k, st.g.me)) continue;
+      if (p.k.hp <= 0 || !standing().some((k) => st.g.near(p.k, k))) continue;
       let [x, y] = screen(p.k.x + st.ox, 1, p.k.z);
       if (x > -10 && x < innerWidth + 10 && y > -10 && y < innerHeight + 10) continue;
       let img = box.children[n] ?? box.appendChild(new Image());
@@ -234,15 +270,19 @@ var idle = 0;
 
 function teach(aimed) {
   let t = $("tap"),
-    at2 = null;
-  if (st.live && st.number === 1)
+    at2 = null,
+    me = st.g.lead[pointer()],
+    alone = () => !st.g.kids.some((k) => k.team && k.hp > 0 && standing().some((o) => st.g.near(o, k)));
+  // Quien ya ha caído no necesita pistas.
+  if (st.pair && !(me?.hp > 0)) at2 = null;
+  else if (st.live && st.number === 1)
     if (aimed && !st.taught.duck) {
       let r = $("duck").getBoundingClientRect();
       at2 = [r.left + r.width * 0.55, r.top + r.height * 0.5];
     } else if (st.taught.throw)
       st.g.pickup &&
         !st.taught.crate &&
-        st.g.me.arm === "ball" &&
+        me.arm === "ball" &&
         (at2 = screen(st.g.pickup.x + st.ox, 0.8, st.g.pickup.z));
     else {
       let k = st.rivals.find((p) => p.k.hp > 0)?.k;
@@ -251,21 +291,21 @@ function teach(aimed) {
   else if (
     st.live &&
     st.g.L.far &&
-    st.g.me.state === "idle" &&
-    !st.g.kids.some((k) => k.team && k.hp > 0 && st.g.near(st.g.me, k))
+    me.state === "idle" &&
+    alone()
   ) {
     if ((idle += 0.016) > 1.6) {
       let c = st.g.covers
-        .filter((c2) => st.g.high(c2) > 0.95 && c2.x > st.g.me.x + 2.5 && c2.x < st.g.me.x + 9 && Math.abs(c2.z) < 4)
+        .filter((c2) => st.g.high(c2) > 0.95 && c2.x > me.x + 2.5 && c2.x < me.x + 9 && Math.abs(c2.z) < 4)
         .sort((a, b) => a.x - b.x)[0];
-      ((at2 = screen((c ? c.x - c.hx - 0.5 : st.g.me.x + 5) + st.ox, 0.4, c ? c.z : st.g.me.z)),
-        arrows() && (at2 = null));
+      ((at2 = screen((c ? c.x - c.hx - 0.5 : me.x + 5) + st.ox, 0.4, c ? c.z : me.z)),
+        arrows() && !st.pair && (at2 = null));
     }
   } else idle = 0;
   (($("onward").hidden = !(
     st.live &&
     st.g.L.far &&
-    !st.g.kids.some((k) => k.team && k.hp > 0 && st.g.near(st.g.me, k))
+    alone()
   )),
     t.toggleAttribute("hidden", !at2),
     at2 && ((t.style.left = at2[0] + "px"), (t.style.top = at2[1] + "px")));

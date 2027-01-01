@@ -172,6 +172,8 @@ var SQUAD = {
 
 export var ARM = { cost: 0.2, rest: 0.09, duck: 0.4, tired: 3.2 };
 export var REACH = 12.5;
+// «Juntos»: lo más que se puede separar un jugador del otro a lo largo de la calle.
+export var LEASH = 12;
 export var STREETS = ["day", "dusk", "night"];
 
 // Dificultad. `every`: tiros antes de cambiar de sitio (0 = solo a veces, según el equipo).

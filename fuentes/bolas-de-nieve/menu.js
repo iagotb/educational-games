@@ -2,7 +2,7 @@ import { st } from "./state.js";
 import { TEAMS, STREET, MODES } from "./data.js";
 import { choice, save } from "./choice.js";
 import { $, FACE, DUCKED } from "./stage.js";
-import { battle2, announce } from "./battle.js";
+import { battle2, announce, PAIR } from "./battle.js";
 import { arrows, held } from "./input.js";
 import { sound } from "./versus.js";
 
@@ -35,10 +35,11 @@ for (let i of [0, 1, 2])
 
 MODES.forEach((m, i) => option("mode", i, m.name));
 ["Ratón", "Flechas"].forEach((t, i) => option("move", i, t));
-$("moverow").hidden = !matchMedia("(any-hover:hover) and (any-pointer:fine)").matches;
+// Sin ratón no hay flechas ni modo «Juntos».
+$("moverow").hidden = $("together").hidden = !matchMedia("(any-hover:hover) and (any-pointer:fine)").matches;
 ["Día", "Tarde", "Noche"].forEach((t, i) => option("street", i, t));
 export var dress = () => {
-  $("duck").innerHTML = `<img src="${DUCKED[st.us]}" alt=""><kbd>Espacio</kbd>`;
+  $("duck").innerHTML = `<img src="${DUCKED[st.us]}" alt=""><kbd>${st.pair ? "Botón derecho" : "Espacio"}</kbd>`;
 };
 dress();
 
@@ -49,8 +50,14 @@ export var show = (on) => {
   (($("msg").hidden = !0), on || $("tap").setAttribute("hidden", ""), $("white").classList.remove("on"));
 };
 
-export function begin(n = choice.street * STREET + choice.team + 1) {
+var KEYS = $("keys").innerHTML;
+var PAIRKEYS = `<span><i style="background:${PAIR[0]}"></i><kbd>←</kbd> <kbd>↑</kbd> <kbd>↓</kbd> <kbd>→</kbd> correr, <kbd>X</kbd> tirar, <kbd>Espacio</kbd> agacharse</span><span><i style="background:${PAIR[1]}"></i>Ratón: clic para correr o tirar, botón derecho para agacharse</span>`;
+
+export function begin(n = choice.street * STREET + choice.team + 1, pair = !1) {
   (sound(),
+    (st.pair = pair),
+    dress(),
+    ($("keys").innerHTML = pair ? PAIRKEYS : KEYS),
     (st.demo = !1),
     (st.live = !1),
     (st.lost = 0),
@@ -62,12 +69,14 @@ export function begin(n = choice.street * STREET + choice.team + 1) {
     ($("keys").hidden = !arrows()),
     battle2(n, { fresh: !0 }),
     announce(),
-    $("go").blur());
+    $("go").blur(),
+    $("together").blur());
 }
 
 export function cover() {
   (st.link?.close(),
     (st.link = st.duel = null),
+    (st.pair = !1),
     (st.shown = ""),
     st.lock?.release().catch(() => {}),
     (st.lock = null),
@@ -82,5 +91,9 @@ export function cover() {
 
 $("go").onclick = () => {
   st.link || begin();
+};
+$("together").innerHTML = `<img src="${FACE.fox}" alt=""><span>Juntos</span><img src="${FACE.fox}" alt="">`;
+$("together").onclick = () => {
+  st.link || begin(void 0, !0);
 };
 $("back").onclick = cover;

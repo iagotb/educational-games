@@ -14,6 +14,17 @@ import { puppet } from "./puppet.js";
 export var myColor = () => (st.us === "fox" ? "#ff8a1f" : GANG[st.us].ui);
 export var after = (s, f) => st.timers.push({ s, f });
 
+// Niños que llevan las personas de este aparato. En «Juntos», el 0 va con teclado y el 1 con ratón.
+export var PAIR = ["#ff8a1f", "#2f8fe8"];
+export var drivers = () => (st.pair ? st.g.lead : [st.g.me]);
+export var driving = (k) => !!k && drivers().includes(k);
+export var standing = () => {
+  let up = drivers().filter((k) => k?.hp > 0);
+  return up.length ? up : [st.g.me];
+};
+// Color del equipo o, en «Juntos», el de quien lleva a ese niño.
+export var tint2 = (k) => (st.pair && PAIR[st.g.lead.indexOf(k)]) || myColor();
+
 export var wipe = (list) => {
   for (let p of list) p.root.removeFromParent();
   return [];
@@ -24,11 +35,15 @@ var ring = (r, w, color) => {
   return ((m.rotation.x = H2), (m.position.y = 0.06), (m.visible = !1), scene.add(m), m);
 };
 
-export var meRing = ring(0.66, 0.085, "#ffffff");
-export var power = ring(0.66, 0.1, "#ff8a1f");
+// Aros a los pies de cada jugador: base, fuerza y, en «Juntos», su color.
+export var auras = PAIR.map((color) => ({
+  base: ring(0.66, 0.085, "#ffffff"),
+  power: ring(0.66, 0.1, color),
+  tag: ring(0.86, 0.07, color),
+}));
 export var goalRing = ring(0.45, 0.07, "#ff8a1f");
 export var crateRing = ring(0.7, 0.08, "#ffb52e");
-export var hitRing = ring(0.75, 0.09, "#ff3b30");
+export var hitRings = PAIR.map(() => ring(0.75, 0.09, "#ff3b30"));
 var poles = [];
 
 export var wallMesh = (w) => {
@@ -54,7 +69,7 @@ export function battle2(n, { crew, fresh, from } = {}) {
       ? st.duel.host
         ? createGame(n, { duel: !0, squad: st.duel.squads[0], foe: st.duel.squads[1] })
         : createMirror(n, ...st.duel.squads, ask)
-      : createGame(n, { at: st.ox, mode: st.demo ? 0 : st.mode, crew, lost: st.demo ? 0 : st.lost, squad: st.demo ? 3 : choice.squad + 1 })),
+      : createGame(n, { at: st.ox, mode: st.demo ? 0 : st.mode, crew, lost: st.demo ? 0 : st.lost, pair: st.pair, squad: st.demo ? 3 : Math.max(st.pair ? 2 : 1, choice.squad + 1) })),
     st.duel && !st.duel.host && (st.g.L.id = "fox"),
     landscape(),
     (edges[0].visible = !i),
@@ -66,7 +81,7 @@ export function battle2(n, { crew, fresh, from } = {}) {
   ) {
     ((st.foxes = wipe(st.foxes)), (st.leftovers = wipe(st.leftovers)));
     for (let w of st.walls) w.mesh?.removeFromParent();
-    ((st.walls = []), (st.focus = st.ox), (st.focusZ = 0));
+    ((st.walls = []), (st.focus = st.ox), (st.focusZ = 0), (st.zoom = 1));
   }
   (st.leftovers.push(...st.rivals),
     fresh && (st.leftovers = wipe(st.leftovers)),
@@ -128,7 +143,7 @@ export var announce = () => {
 
 export function hud() {
   let faces = (list, gang, i) =>
-    list.map((p) => `<img src="${FACE[gang]}" class="${p.k.hp > 0 ? "" : "out"}" alt="">`).join("") +
+    list.map((p) => `<img src="${FACE[gang]}" class="${p.k.hp > 0 ? "" : "out"}"${st.pair && driving(p.k) ? ` style="border-radius:50%;box-shadow:0 0 0 4px ${tint2(p.k)}"` : ""} alt="">`).join("") +
     (st.duel ? `<b>${st.duel.score[i]}</b>` : "");
   (($("mine").innerHTML = faces(st.foxes, st.us, 0)),
     ($("mine").style.borderColor = GANG[st.us].ui),
@@ -136,12 +151,14 @@ export function hud() {
     ($("rivals").style.borderColor = GANG[st.g.L.id].ui),
     $("rivals").classList.toggle("many", st.rivals.length > 3),
     $("rivals").classList.toggle("lots", st.rivals.length > 5));
-  let m = st.g.me;
-  (($("gear").hidden = !st.live || !m?.arm || m.arm === "ball"),
-    $("gear").hidden || ($("gear").innerHTML = `<img src="${GEAR[m.arm]}" alt="">${m.ammo}`));
+  let armed = drivers().filter((k) => k?.arm && k.arm !== "ball" && k.hp > 0);
+  (($("gear").hidden = !st.live || !armed.length),
+    ($("gear").innerHTML = armed
+      .map((k) => `<img src="${GEAR[k.arm]}" alt=""><span${st.pair ? ` style="color:${tint2(k)}"` : ""}>${k.ammo}</span>`)
+      .join("")));
 }
 
-{
+for (let { power } of auras) {
   let G = power.geometry,
     a = 8,
     b = 36,

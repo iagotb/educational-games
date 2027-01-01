@@ -43,6 +43,9 @@ self.nieve = {
   get duel() {
     return st.duel;
   },
+  get pair() {
+    return st.pair;
+  },
   versus,
   get focus() {
     return st.focus;

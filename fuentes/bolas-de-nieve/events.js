@@ -3,12 +3,13 @@ import { add } from "./clay.js";
 import { STREET, MODES, TEAMS } from "./data.js";
 import { remember } from "./choice.js";
 import { $, ran2, scene, burst, confetti, marks } from "./stage.js";
-import { after, wipe, power, wallMesh, battle2, say, announce, hud } from "./battle.js";
+import { after, wipe, auras, drivers, driving, wallMesh, battle2, say, announce, hud } from "./battle.js";
 import { sfx } from "./sound.js";
 import { duelOver } from "./versus.js";
 import { cover } from "./menu.js";
+import { pointer } from "./input.js";
 
-export var dial = (u) => power.geometry.setDrawRange(0, Math.round(u * 36) * 48);
+export var dial = (power, u) => power.geometry.setDrawRange(0, Math.round(u * 36) * 48);
 
 // Se ha ganado el último nivel del modo más difícil: fiesta y vuelta al menú.
 function champions() {
@@ -31,9 +32,9 @@ export var ON = {
       sfx.go());
   },
   throw({ k, arm }) {
-    (sfx.throw(k === st.g.me),
+    (sfx.throw(driving(k)),
       (arm ?? k.arm) === "mega" && sfx.mega(),
-      k === st.g.me && ((st.taught.throw = !0), hud()));
+      driving(k) && (k === st.g.lead[pointer()] && (st.taught.throw = !0), hud()));
   },
   arm: hud,
   wind({ k }) {
@@ -67,7 +68,7 @@ export var ON = {
   },
   hit({ k, by }) {
     let p = st.g.where(k);
-    if ((burst(p.x + st.ox, 1.7, p.z, 16, 2.6), sfx.hit(k.team === 1), k === st.g.me && navigator.vibrate))
+    if ((burst(p.x + st.ox, 1.7, p.z, 16, 2.6), sfx.hit(k.team === 1), driving(k) && navigator.vibrate))
       try {
         navigator.vibrate(60);
       } catch {}
@@ -92,13 +93,13 @@ export var ON = {
       sfx.boom());
   },
   tired({ k }) {
-    k === st.g.me && sfx.tired();
+    driving(k) && sfx.tired();
   },
   ready({ k }) {
-    k === st.g.me && sfx.ready();
+    driving(k) && sfx.ready();
   },
   worn({ k }) {
-    k === st.g.me && (sfx.worn(), (power.shake = 0.3));
+    driving(k) && (sfx.worn(), (auras[drivers().indexOf(k)].power.shake = 0.3));
   },
   arrive({ p }) {
     ((st.crate = add(marks[p.arm], scene, p.x + st.ox, 1, p.z)),

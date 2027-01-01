@@ -27,6 +27,7 @@ export function resize() {
 
 export function look() {
   let up = lift(st.focus);
+  camera.zoom !== st.zoom && ((camera.zoom = st.zoom), camera.updateProjectionMatrix());
   (camera.position.set(st.focus, 0.7 + up, st.focusZ).addScaledVector(sight, 60),
     camera.lookAt(st.focus, 0.7 + up, st.focusZ),
     st.shake > 0 && !calm && (camera.position.y += Math.sin(st.clock * 70) * st.shake * 0.35),
@@ -41,7 +42,7 @@ export var screen = (x, y, z) => {
   return [((p.x + 1) / 2) * innerWidth, ((1 - p.y) / 2) * innerHeight];
 };
 
-export var unit = () => innerHeight / (camera.top - camera.bottom);
+export var unit = () => (innerHeight * camera.zoom) / (camera.top - camera.bottom);
 var ray = new T2.Raycaster();
 var floor = new T2.Plane(new T2.Vector3(0, 1, 0), 0);
 var spot = new T2.Vector3();
