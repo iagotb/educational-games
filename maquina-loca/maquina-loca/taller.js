@@ -1,7 +1,7 @@
 'use strict';
 // La máquina loca: taller. Materiales, luces, piezas 3D, sonido y agua.
 const { T, PL, RoomEnvironment, RoundedBoxGeometry } = LIB;
-const { World, Vec2, Box, Circle, Edge, Polygon, RevoluteJoint } = PL;
+const { World, Vec2, Box, Circle, Edge, Polygon, RevoluteJoint, PrismaticJoint, PulleyJoint, RopeJoint } = PL;
 const V = (x, y) => new Vec2(x, y);
 const suave = u => (u < 0 ? 0 : u > 1 ? 1 : u * u * (3 - 2 * u));
 

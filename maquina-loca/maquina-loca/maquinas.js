@@ -62,7 +62,7 @@ class Maquina {
   fijo(x, y, hw, hh, a = 0, op = {}) { const b = this.w.createBody({ position: V(x, y), angle: a }); b.createFixture(new Box(hw, hh), { friction: .6, ...op }); return b; }
   rampa(x1, y1, x2, y2, mat = M.haya) {
     const L = Math.hypot(x2 - x1, y2 - y1), a = Math.atan2(y2 - y1, x2 - x1), g = Forma.rampa(L, mat);
-    g.position.set((x1 + x2) / 2, (y1 + y2) / 2, 0); g.rotation.z = a; this.g.add(g); this.fijo(g.position.x, g.position.y, L / 2, .11, a);
+    g.position.set((x1 + x2) / 2, (y1 + y2) / 2, 0); g.rotation.z = a; this.g.add(g); this.fijo((x1 + x2) / 2, (y1 + y2) / 2, L / 2, .11, a);
   }
   poste(x, y, h) { caja(this.g, .22, h, 1.1, M.nogal, x, y); this.fijo(x, y, .11, h / 2, 0, { restitution: .15 }); }
   bola(x, y, r, mat, op = {}) {
@@ -137,6 +137,8 @@ class Maquina {
       b.applyForceToCenter(V(-v.x * m * 3 + (xMeta - p.x) * m * 3, sub / .42 * m * 9.8 - v.y * m * 5), true); b.applyTorque(-b.getAngle() * 1.2 - b.getAngularVelocity() * .12 + Math.sin(this.t * 3.1) * .05, true);
     }); return b;
   }
+  // Dónde se ve ahora un cuerpo, también mientras se rebobina
+  ver(b) { return this.cuerpos.find(c => c.b === b).o.position; }
   // --- marcha ---
   arranca() { this.enMarcha = true; this.t = 0; }
   paso() {
@@ -348,6 +350,7 @@ function salida(q, x, y, r, tx, mat = M.acero, op = {}) {
   const b = q.bola(x, y, r, mat, op), tope = q.fijo(tx, y, .06, .6), m = caja(q.g, .12, .75, .9, M.pintura(AZUL), tx, y - .2); q.s.trampa = 0;
   q.pasos.push(dt => { q.s.trampa = Math.min(1, q.s.trampa + dt * 2.5); if (q.s.trampa > .4 && tope.isActive()) { tope.setActive(false); b.setAwake(true); b.setLinearVelocity(V(Math.sign(tx - x) * .9, 0)); } });
   q.dibujos.push(s => (m.position.y = y - .2 + suave(s.trampa) * 1.0));
+  return b;
 }
 // Rampa que va de un punto a otro; la pieza guarda su inclinación
 function entre(id, x1, y1, x2, y2, color) { return Pieza.rampa(id, Math.hypot(x2 - x1, y2 - y1), Math.atan2(y2 - y1, x2 - x1), color); }

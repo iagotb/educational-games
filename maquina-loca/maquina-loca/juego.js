@@ -105,7 +105,7 @@ function coloca(p, h) { h.pieza = p; h.sil.visible = false; vuela(p, new T.Vecto
 // Máquinas libres: la pieza se queda donde la sueltas, en una cuadrícula fina
 const aCuadros = v => Math.round(v * 4) / 4;
 function choca(p, x, y, a) {
-  for (const { b } of Juego.q.cuerpos) { if (!b.isDynamic()) continue; const c = b.getPosition(), r = b.getFixtureList().getShape().getRadius?.() > .1 ? b.getFixtureList().getShape().getRadius() : .7, dx = c.x - x, dy = c.y - y, l = dx * Math.cos(a) + dy * Math.sin(a), t = -dx * Math.sin(a) + dy * Math.cos(a), R = p.radio || .8, H = p.clase === 'vela' || p.clase === 'ventilador' ? .7 : .2; if (Math.hypot(Math.max(0, Math.abs(l) - R), Math.max(0, Math.abs(t) - H)) < r) return true; } return false;
+  for (const { b, roza } of Juego.q.cuerpos) { if (roza || !b.isDynamic()) continue; const c = b.getPosition(), r = b.getFixtureList().getShape().getRadius?.() > .1 ? b.getFixtureList().getShape().getRadius() : .7, dx = c.x - x, dy = c.y - y, l = dx * Math.cos(a) + dy * Math.sin(a), t = -dx * Math.sin(a) + dy * Math.cos(a), R = p.radio || .8, H = p.clase === 'vela' || p.clase === 'ventilador' ? .7 : .2; if (Math.hypot(Math.max(0, Math.abs(l) - R), Math.max(0, Math.abs(t) - H)) < r) return true; } return false;
 }
 function sueltaLibre(p, x, y, a) {
   x = aCuadros(Math.max(-6.75, Math.min(6.75, x))); y = p.clase === 'vela' ? .9 : aCuadros(Math.max(.5, Math.min(8.75, y)));
